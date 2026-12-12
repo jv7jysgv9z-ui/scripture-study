@@ -5,6 +5,9 @@ on:
   push:
     tags: ['v*']
 
+permissions:
+  contents: write
+
 jobs:
   build:
     strategy:
@@ -30,11 +33,19 @@ jobs:
       - run: npx electron-builder ${{ matrix.target }} --publish never
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: false
-      - uses: actions/upload-artifact@v4
+      - name: Read version
+        id: ver
+        shell: bash
+        run: echo "v=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+      # Installers go to a GitHub Release (Actions artifact storage is limited on private repos).
+      - uses: softprops/action-gh-release@v2
         with:
-          name: scripture-study-${{ runner.os }}
-          path: |
+          tag_name: v${{ steps.ver.outputs.v }}
+          name: Scripture Study v${{ steps.ver.outputs.v }}
+          target_commitish: ${{ github.sha }}
+          body: Desktop installers. Windows is the .exe, macOS the .dmg, Linux the .AppImage. Builds are unsigned, so your OS will warn the first time you open the app.
+          files: |
             release/*.exe
             release/*.dmg
             release/*.AppImage
-          if-no-files-found: error
+          fail_on_unmatched_files: false
