@@ -12,6 +12,9 @@ import { StudyPanel } from './components/StudyPanel';
 import { ParallelView } from './components/ParallelView';
 import { SearchPanel } from './components/SearchPanel';
 import { Settings } from './components/Settings';
+import { Notebook } from './components/Notebook';
+import { VerseActions } from './components/VerseActions';
+import { useNotebook } from './lib/userdata';
 
 const DEFAULT_PREFS: Prefs = {
   theme: 'dark', layout: 'reader', tid: 'bsb', parallel: ['kjv', 'asv', 'bsb'],
@@ -27,6 +30,7 @@ export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [search, setSearch] = useState<{ open: boolean; q: string; n: number }>({ open: false, q: '', n: 0 });
   const [tv, setTv] = useState(0);
+  const notebook = useNotebook();
 
   // Fall back if a saved translation is no longer available (e.g. module removed).
   useEffect(() => {
@@ -77,15 +81,20 @@ export default function App() {
           <TopBar onHome={() => setScreen('launcher')} />
           <div className="body">
             {search.open && <SearchPanel key={search.n} initial={search.q} onClose={() => setSearch((s) => ({ ...s, open: false }))} />}
-            {prefs.layout === 'parallel' ? (
-              <ParallelView />
-            ) : (
-              <div className="reader"><ChapterText tid={prefs.tid} /></div>
-            )}
+            <div className="main-pane">
+              {prefs.layout === 'parallel' ? (
+                <ParallelView />
+              ) : (
+                <div className="reader"><ChapterText tid={prefs.tid} /></div>
+              )}
+              <VerseActions />
+            </div>
             {prefs.layout === 'study' && <StudyPanel />}
-            {(prefs.layout === 'study' || (prefs.layout === 'reader' && prefs.readerXrefs) || (prefs.layout === 'parallel' && sel)) && (
+            {/* The notebook takes the cross-reference slot in Deep Study and Parallel so the text keeps room. */}
+            {(!notebook.open || prefs.layout === 'reader') && (prefs.layout === 'study' || (prefs.layout === 'reader' && prefs.readerXrefs) || (prefs.layout === 'parallel' && sel)) && (
               <XrefPanel onClose={prefs.layout === 'reader' ? () => setPrefs({ readerXrefs: false }) : prefs.layout === 'parallel' ? () => setSel(null) : undefined} />
             )}
+            {notebook.open && <Notebook />}
           </div>
         </div>
       )}

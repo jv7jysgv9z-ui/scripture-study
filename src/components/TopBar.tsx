@@ -3,6 +3,7 @@ import { BOOKS, parseRef } from '../lib/data';
 import { listTranslations } from '../lib/translations';
 import { THEMES } from '../themes';
 import { useApp, type Layout } from '../state';
+import { setNotebook, useNotebook } from '../lib/userdata';
 
 export function TranslationSelect({ value, onChange, title }: { value: string; onChange: (id: string) => void; title?: string }) {
   const { translationsVersion } = useApp();
@@ -19,6 +20,7 @@ export function TranslationSelect({ value, onChange, title }: { value: string; o
 export function TopBar({ onHome }: { onHome: () => void }) {
   const { prefs, setPrefs, pos, go, openSettings, openSearch } = useApp();
   const [nav, setNav] = useState('');
+  const notebook = useNotebook();
   useEffect(() => setNav(''), [pos.b, pos.c]);
   const book = BOOKS[pos.b];
 
@@ -52,6 +54,7 @@ export function TopBar({ onHome }: { onHome: () => void }) {
       {prefs.layout === 'reader' && (
         <button className={`btn ${prefs.readerXrefs ? 'active' : ''}`} onClick={() => setPrefs({ readerXrefs: !prefs.readerXrefs })} title="Show cross references">⇄ Refs</button>
       )}
+      <button className={`btn ${notebook.open ? 'active' : ''}`} onClick={() => setNotebook({ open: !notebook.open })} title="Notes, highlights, bookmarks and outlines">✎ Notebook</button>
       <button className="btn" onClick={() => openSearch()} title="Search (Ctrl+K)">⌕ Search</button>
       <select className="input theme-select" value={prefs.theme} onChange={(e) => setPrefs({ theme: e.target.value })} title="Theme">
         {THEMES.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}

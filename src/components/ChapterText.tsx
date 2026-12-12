@@ -3,6 +3,7 @@ import { BOOKS } from '../lib/data';
 import { useChapter } from '../lib/hooks';
 import { getInfo } from '../lib/translations';
 import { useApp } from '../state';
+import { setNotebook, useChapterMarks } from '../lib/userdata';
 
 export function ChapterText({ tid }: { tid: string }) {
   const { pos, sel, flash, select, go, prefs, openSettings, translationsVersion } = useApp();
@@ -10,6 +11,7 @@ export function ChapterText({ tid }: { tid: string }) {
   const info = getInfo(tid);
   const ref = useRef<HTMLDivElement>(null);
   const book = BOOKS[pos.b];
+  const marks = useChapterMarks(pos.b, pos.c);
 
   useEffect(() => {
     if (!verses) return;
@@ -41,10 +43,14 @@ export function ChapterText({ tid }: { tid: string }) {
             <span
               key={i}
               data-v={i + 1}
-              className={`verse ${sel === i + 1 ? 'sel' : ''} ${flash === i + 1 ? 'flash' : ''}`}
+              className={`verse ${sel === i + 1 ? 'sel' : ''} ${flash === i + 1 ? 'flash' : ''} ${marks.hl[i + 1] ? 'hl hl-' + marks.hl[i + 1] : ''}`}
               onClick={() => select(sel === i + 1 ? null : i + 1)}
             >
+              {marks.bm.has(i + 1) && <span className="bm-glyph in-text" title="Bookmarked" />}
               <span className="vnum">{i + 1}</span>
+              {marks.notes.has(i + 1) && (
+                <button className="note-mark" title="Show notes" onClick={(e) => { e.stopPropagation(); select(i + 1); setNotebook({ open: true, tab: 'verse' }); }}>✎</button>
+              )}
               {t ? t : <span className="empty-verse">(not in this translation's base text)</span>}{' '}
             </span>
           ))}
