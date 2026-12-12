@@ -1,1 +1,36 @@
-# scripture-study
+# Scripture Study
+
+A desktop Bible study app (Windows, macOS, Linux) built with Electron + React.
+
+- **Launcher** to pick a layout and theme each time you open it
+- **Reader**: a calm, single-column page; cross references slide in on demand
+- **Deep Study**: text + Hebrew/Greek interlinear with Strong's numbers and definitions + cross references
+- **Parallel**: compare 2–4 translations verse by verse
+- **Search**: words, exact phrase or any word, scoped to the whole Bible, a testament, or one book. Type a reference (`John 3:16`) to jump there, or a Strong's number (`G26`, `H7225`) to find every place that Hebrew/Greek word is used
+- **8 themes**: Daylight, Dusk, Parchment, Midnight (OLED black), High Contrast, Glacier, Olive Grove, Royal
+- Text size, serif/sans, paragraph or verse-per-line, keyboard shortcuts (`←`/`→` chapters, `Ctrl+K` search, `1`/`2`/`3` layouts)
+
+## Translations
+
+| Translation | How it works |
+|---|---|
+| KJV, ASV (1901), BSB | Public domain, built in, fully offline |
+| ESV | Copyrighted by Crossway. Paste your free personal API key from [api.esv.org](https://api.esv.org/) in **Settings → Translations**; chapters load online |
+| NKJV, NIV, others | Copyrighted, so they can't be shipped in this repo. If you own a licensed digital copy, import it in **Settings → Translations** (CSV/TSV `book,chapter,verse,text`, or JSON). It is stored only on your computer |
+
+## Running it
+
+Requires Node.js 22+.
+
+```sh
+npm install
+npm start          # build and open the desktop app
+npm run dev        # hot-reloading development mode
+npm run dist       # build an installer for your OS into release/
+```
+
+Installers for all three platforms are also built by GitHub Actions: open the **Actions** tab → **Build desktop installers** → **Run workflow**, then download the files from the finished run. Builds are unsigned, so Windows SmartScreen and macOS Gatekeeper will warn the first time (on macOS, right-click the app → Open).
+
+## Data and licenses
+
+See [`public/data/SOURCES.md`](public/data/SOURCES.md). In short: cross references from OpenBible.info (CC BY); interlinear data from STEPBible.org / Tyndale House Cambridge (CC BY 4.0); Strong's dictionaries (public domain) via Open Scriptures. The build scripts for the data are in `scripts/data/`.

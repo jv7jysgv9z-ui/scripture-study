@@ -1,0 +1,95 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { BOOKS } from './lib/data';
+import { loadSetting, saveSetting } from './lib/store';
+import { getInfo } from './lib/translations';
+import { applyTheme } from './themes';
+import { AppCtx, type Ctx, type Layout, type Pos, type Prefs } from './state';
+import { Launcher } from './components/Launcher';
+import { TopBar } from './components/TopBar';
+import { ChapterText } from './components/ChapterText';
+import { XrefPanel } from './components/XrefPanel';
+import { StudyPanel } from './components/StudyPanel';
+import { ParallelView } from './components/ParallelView';
+import { SearchPanel } from './components/SearchPanel';
+import { Settings } from './components/Settings';
+
+const DEFAULT_PREFS: Prefs = {
+  theme: 'dark', layout: 'reader', tid: 'bsb', parallel: ['kjv', 'asv', 'bsb'],
+  fontSize: 19, sans: false, lines: false, readerXrefs: false,
+};
+
+export default function App() {
+  const [prefs, setPrefsState] = useState<Prefs>(() => ({ ...DEFAULT_PREFS, ...loadSetting<Partial<Prefs>>('prefs', {}) }));
+  const [pos, setPos] = useState<Pos>(() => loadSetting<Pos>('pos', { b: 42, c: 1 }));
+  const [screen, setScreen] = useState<'launcher' | 'app'>('launcher');
+  const [sel, setSel] = useState<number | null>(null);
+  const [flash, setFlash] = useState<number | null>(null);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [search, setSearch] = useState<{ open: boolean; q: string; n: number }>({ open: false, q: '', n: 0 });
+  const [tv, setTv] = useState(0);
+
+  // Fall back if a saved translation is no longer available (e.g. module removed).
+  useEffect(() => {
+    if (!getInfo(prefs.tid)) setPrefsState((p) => ({ ...p, tid: 'bsb' }));
+  }, [tv, prefs.tid]);
+
+  const setPrefs = useCallback((p: Partial<Prefs>) => setPrefsState((old) => ({ ...old, ...p })), []);
+  useEffect(() => { saveSetting('prefs', prefs); applyTheme(prefs.theme); document.documentElement.style.setProperty('--reading-size', prefs.fontSize + 'px'); }, [prefs]);
+  useEffect(() => saveSetting('pos', pos), [pos]);
+
+  const go = useCallback((b: number, c: number, v?: number) => {
+    setPos({ b, c: Math.min(Math.max(c, 1), BOOKS[b].chapters) });
+    setSel(v ?? null);
+    setFlash(v ?? null);
+  }, []);
+  const openSearch = useCallback((q = '') => setSearch((s) => ({ open: true, q, n: s.n + 1 })), []);
+
+  const ctx: Ctx = useMemo(() => ({
+    prefs, setPrefs, pos, sel, flash, go,
+    select: (v) => { setSel(v); setFlash(null); },
+    openSettings: () => setSettingsOpen(true),
+    openSearch,
+    translationsVersion: tv,
+  }), [prefs, setPrefs, pos, sel, flash, go, openSearch, tv]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const typing = (e.target as HTMLElement)?.closest('input, select, textarea');
+      if (screen === 'launcher') { if (e.key === 'Enter' && !typing) setScreen('app'); return; }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSearch(); return; }
+      if (e.key === 'Escape') { if (settingsOpen) setSettingsOpen(false); else if (search.open) setSearch((s) => ({ ...s, open: false })); else setSel(null); return; }
+      if (typing || settingsOpen) return;
+      if (e.key === '/') { e.preventDefault(); openSearch(); }
+      else if (e.key === 'ArrowRight') { const bk = BOOKS[pos.b]; if (pos.c < bk.chapters) go(pos.b, pos.c + 1); else if (pos.b < 65) go(pos.b + 1, 1); }
+      else if (e.key === 'ArrowLeft') { if (pos.c > 1) go(pos.b, pos.c - 1); else if (pos.b > 0) go(pos.b - 1, BOOKS[pos.b - 1].chapters); }
+      else if (['1', '2', '3'].includes(e.key)) setPrefs({ layout: (['reader', 'study', 'parallel'] as Layout[])[Number(e.key) - 1] });
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [screen, pos, go, openSearch, settingsOpen, search.open, setPrefs]);
+
+  return (
+    <AppCtx.Provider value={ctx}>
+      {screen === 'launcher' ? (
+        <Launcher prefs={prefs} pos={pos} setPrefs={setPrefs} onOpen={(layout) => { setPrefs({ layout }); setScreen('app'); }} />
+      ) : (
+        <div className="app">
+          <TopBar onHome={() => setScreen('launcher')} />
+          <div className="body">
+            {search.open && <SearchPanel key={search.n} initial={search.q} onClose={() => setSearch((s) => ({ ...s, open: false }))} />}
+            {prefs.layout === 'parallel' ? (
+              <ParallelView />
+            ) : (
+              <div className="reader"><ChapterText tid={prefs.tid} /></div>
+            )}
+            {prefs.layout === 'study' && <StudyPanel />}
+            {(prefs.layout === 'study' || (prefs.layout === 'reader' && prefs.readerXrefs) || (prefs.layout === 'parallel' && sel)) && (
+              <XrefPanel onClose={prefs.layout === 'reader' ? () => setPrefs({ readerXrefs: false }) : prefs.layout === 'parallel' ? () => setSel(null) : undefined} />
+            )}
+          </div>
+        </div>
+      )}
+      {settingsOpen && <Settings onClose={() => setSettingsOpen(false)} onTranslationsChanged={() => setTv((n) => n + 1)} />}
+    </AppCtx.Provider>
+  );
+}
