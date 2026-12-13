@@ -3,6 +3,7 @@ import { BOOKS } from '../lib/data';
 import { getChapter, getInfo } from '../lib/translations';
 import { useApp } from '../state';
 import { TranslationSelect } from './TopBar';
+import { setNotebook, useChapterMarks } from '../lib/userdata';
 
 export function ParallelView() {
   const { prefs, setPrefs, pos, sel, select, go, flash, translationsVersion } = useApp();
@@ -23,6 +24,7 @@ export function ParallelView() {
   const n = Math.max(0, ...cols.map((c) => (Array.isArray(c) ? c.length : 0)));
   const setId = (i: number, id: string) => setPrefs({ parallel: ids.map((x, j) => (j === i ? id : x)) });
   const book = BOOKS[pos.b];
+  const marks = useChapterMarks(pos.b, pos.c);
 
   return (
     <div className="parallel">
@@ -51,8 +53,12 @@ export function ParallelView() {
             </tr>
           )}
           {Array.from({ length: n }, (_, v) => (
-            <tr key={v} data-v={v + 1} className={sel === v + 1 ? 'sel' : ''} onClick={() => select(sel === v + 1 ? null : v + 1)}>
-              <td className="num">{pos.c}:{v + 1}</td>
+            <tr key={v} data-v={v + 1} className={`${sel === v + 1 ? 'sel' : ''} ${marks.hl[v + 1] ? 'hl hl-' + marks.hl[v + 1] : ''}`} onClick={() => select(sel === v + 1 ? null : v + 1)}>
+              <td className="num">
+                {marks.bm.has(v + 1) && <span className="bm-glyph" title="Bookmarked" />}
+                {marks.notes.has(v + 1) && <button className="note-mark" title="Show notes" onClick={(e) => { e.stopPropagation(); select(v + 1); setNotebook({ open: true, tab: 'verse' }); }}>✎</button>}
+                {pos.c}:{v + 1}
+              </td>
               {cols.map((c, i) => <td key={i}>{Array.isArray(c) ? c[v] || <span className="empty-verse">—</span> : ''}</td>)}
             </tr>
           ))}
