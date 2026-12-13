@@ -12,6 +12,7 @@ import { StudyPanel } from './components/StudyPanel';
 import { ParallelView } from './components/ParallelView';
 import { SearchPanel } from './components/SearchPanel';
 import { Settings } from './components/Settings';
+import { WordStudy } from './components/WordStudy';
 
 const DEFAULT_PREFS: Prefs = {
   theme: 'dark', layout: 'reader', tid: 'bsb', parallel: ['kjv', 'asv', 'bsb'],
@@ -27,6 +28,7 @@ export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [search, setSearch] = useState<{ open: boolean; q: string; n: number }>({ open: false, q: '', n: 0 });
   const [tv, setTv] = useState(0);
+  const [wordStack, setWordStack] = useState<string[]>([]);
 
   // Fall back if a saved translation is no longer available (e.g. module removed).
   useEffect(() => {
@@ -43,22 +45,24 @@ export default function App() {
     setFlash(v ?? null);
   }, []);
   const openSearch = useCallback((q = '') => setSearch((s) => ({ open: true, q, n: s.n + 1 })), []);
+  const openWordStudy = useCallback((id: string) => setWordStack((st) => (st[st.length - 1] === id ? st : [...st, id])), []);
 
   const ctx: Ctx = useMemo(() => ({
     prefs, setPrefs, pos, sel, flash, go,
     select: (v) => { setSel(v); setFlash(null); },
     openSettings: () => setSettingsOpen(true),
     openSearch,
+    openWordStudy,
     translationsVersion: tv,
-  }), [prefs, setPrefs, pos, sel, flash, go, openSearch, tv]);
+  }), [prefs, setPrefs, pos, sel, flash, go, openSearch, openWordStudy, tv]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const typing = (e.target as HTMLElement)?.closest('input, select, textarea');
       if (screen === 'launcher') { if (e.key === 'Enter' && !typing) setScreen('app'); return; }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSearch(); return; }
-      if (e.key === 'Escape') { if (settingsOpen) setSettingsOpen(false); else if (search.open) setSearch((s) => ({ ...s, open: false })); else setSel(null); return; }
-      if (typing || settingsOpen) return;
+      if (e.key === 'Escape') { if (settingsOpen) setSettingsOpen(false); else if (wordStack.length) setWordStack([]); else if (search.open) setSearch((s) => ({ ...s, open: false })); else setSel(null); return; }
+      if (typing || settingsOpen || wordStack.length) return;
       if (e.key === '/') { e.preventDefault(); openSearch(); }
       else if (e.key === 'ArrowRight') { const bk = BOOKS[pos.b]; if (pos.c < bk.chapters) go(pos.b, pos.c + 1); else if (pos.b < 65) go(pos.b + 1, 1); }
       else if (e.key === 'ArrowLeft') { if (pos.c > 1) go(pos.b, pos.c - 1); else if (pos.b > 0) go(pos.b - 1, BOOKS[pos.b - 1].chapters); }
@@ -66,7 +70,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [screen, pos, go, openSearch, settingsOpen, search.open, setPrefs]);
+  }, [screen, pos, go, openSearch, settingsOpen, search.open, setPrefs, wordStack.length]);
 
   return (
     <AppCtx.Provider value={ctx}>
@@ -85,6 +89,15 @@ export default function App() {
             {prefs.layout === 'study' && <StudyPanel />}
             {(prefs.layout === 'study' || (prefs.layout === 'reader' && prefs.readerXrefs) || (prefs.layout === 'parallel' && sel)) && (
               <XrefPanel onClose={prefs.layout === 'reader' ? () => setPrefs({ readerXrefs: false }) : prefs.layout === 'parallel' ? () => setSel(null) : undefined} />
+            )}
+            {wordStack.length > 0 && (
+              <WordStudy
+                id={wordStack[wordStack.length - 1]}
+                canBack={wordStack.length > 1}
+                onBack={() => setWordStack((st) => st.slice(0, -1))}
+                onOpen={openWordStudy}
+                onClose={() => setWordStack([])}
+              />
             )}
           </div>
         </div>

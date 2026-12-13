@@ -3,6 +3,7 @@ import { BOOKS, formatRef, getLexicon, parseRef, splitKey, strongsSearch } from 
 import { getInfo, getVerse, search, type SearchHit, type SearchOpts } from '../lib/translations';
 import { useApp } from '../state';
 import { previewTid } from './XrefPanel';
+import { findWords, type WordHit } from '../lib/wordstudy';
 
 function highlight(text: string, q: string, mode: SearchOpts['mode']) {
   const terms = (mode === 'phrase' ? [q] : q.split(/\s+/)).filter(Boolean).map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
@@ -12,7 +13,8 @@ function highlight(text: string, q: string, mode: SearchOpts['mode']) {
 }
 
 export function SearchPanel({ initial, onClose }: { initial: string; onClose: () => void }) {
-  const { prefs, go, pos } = useApp();
+  const { prefs, go, pos, openWordStudy } = useApp();
+  const [words, setWords] = useState<WordHit[]>([]);
   const [q, setQ] = useState(initial);
   const [mode, setMode] = useState<SearchOpts['mode']>('all');
   const [scope, setScope] = useState<string>('all');
@@ -29,6 +31,8 @@ export function SearchPanel({ initial, onClose }: { initial: string; onClose: ()
     if (!qq) return;
     setError(null);
     setResult(null);
+    setWords([]);
+    if (!parseRef(qq)) findWords(qq, 8).then(setWords).catch(() => setWords([]));
     try {
       if (/^[HG]\d{1,4}$/i.test(qq)) {
         const sid = qq.toUpperCase();
@@ -98,8 +102,23 @@ export function SearchPanel({ initial, onClose }: { initial: string; onClose: ()
           </button>
         )}
         <p className="muted small">
-          Searching {info?.abbrev ?? prefs.tid}. Tip: type a Strong's number like <kbd>H7225</kbd> or <kbd>G26</kbd> to find every place a Hebrew or Greek word is used.
+          Searching {info?.abbrev ?? prefs.tid}. Tip: type a Strong's number like <kbd>H7225</kbd> or <kbd>G26</kbd>, a Greek or Hebrew word (<kbd>agape</kbd>, <kbd>λόγος</kbd>), or an English word to find word studies.
         </p>
+        {words.length > 0 && (
+          <div className="ws-search">
+            <div className="muted small">Greek & Hebrew word studies</div>
+            {words.map((w) => (
+              <button key={w.id} className="ws-hit" onClick={() => openWordStudy(w.id)} title={`Open the word study for ${w.id}`}>
+                <span className={`lem ${w.id[0] === 'H' ? 'heb' : 'grk'}`}>{w.lemma}</span>
+                <span className="grow">
+                  <span>{w.translit}</span> <span className="tag">{w.id}</span>
+                  <span className="muted small" style={{ display: 'block' }}>{w.top.split('|').join(', ') || '—'} · {w.count.toLocaleString()}×</span>
+                </span>
+                <span className="muted">›</span>
+              </button>
+            ))}
+          </div>
+        )}
         {busy && <p className="muted"><span className="spinner" /> {busy}</p>}
         {error && <p className="err">{error}</p>}
         {result && (
