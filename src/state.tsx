@@ -1,6 +1,6 @@
 import { createContext, useContext } from 'react';
 
-export type Layout = 'reader' | 'study' | 'parallel';
+export type Layout = 'reader' | 'study' | 'parallel' | 'web';
 export interface Prefs {
   theme: string;
   layout: Layout;
@@ -10,6 +10,7 @@ export interface Prefs {
   sans: boolean;
   lines: boolean;
   readerXrefs: boolean;
+  webTab?: 'explore' | 'timeline';
 }
 export interface Pos {
   b: number;

@@ -6,6 +6,7 @@ const LAYOUTS: { id: Layout; name: string; blurb: string; panes: number[] }[] = 
   { id: 'reader', name: 'Reader', blurb: 'A calm, distraction-free page for devotional reading. Cross references slide in when you want them.', panes: [1] },
   { id: 'study', name: 'Deep Study', blurb: 'Text, Hebrew/Greek interlinear with Strong’s definitions, and cross references side by side.', panes: [2.2, 1.6, 1.2] },
   { id: 'parallel', name: 'Parallel', blurb: 'Compare up to three translations verse by verse, aligned in columns.', panes: [1, 1, 1] },
+  { id: 'web', name: 'Scripture Web', blurb: 'Every cross reference as arcs across the whole Bible. Click a verse to light up its links, or watch them grow in the order the books were written.', panes: [1, 2.4] },
 ];
 
 export function Launcher({ prefs, pos, setPrefs, onOpen }: { prefs: Prefs; pos: Pos; setPrefs: (p: Partial<Prefs>) => void; onOpen: (l: Layout) => void }) {

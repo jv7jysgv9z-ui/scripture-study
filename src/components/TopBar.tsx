@@ -46,8 +46,8 @@ export function TopBar({ onHome }: { onHome: () => void }) {
       </form>
       {prefs.layout !== 'parallel' && <TranslationSelect value={prefs.tid} onChange={(tid) => setPrefs({ tid })} />}
       <span className="grow" />
-      <div className="seg" title="Layout (1, 2, 3)">
-        {([['reader', 'Reader'], ['study', 'Deep Study'], ['parallel', 'Parallel']] as [Layout, string][]).map(([id, label]) => (
+      <div className="seg" title="Layout (1, 2, 3, 4)">
+        {([['reader', 'Reader'], ['study', 'Deep Study'], ['parallel', 'Parallel'], ['web', 'Scripture Web']] as [Layout, string][]).map(([id, label]) => (
           <button key={id} className={prefs.layout === id ? 'on' : ''} onClick={() => setPrefs({ layout: id })}>{label}</button>
         ))}
       </div>

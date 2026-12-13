@@ -15,6 +15,7 @@ import { Settings } from './components/Settings';
 import { Notebook } from './components/Notebook';
 import { VerseActions } from './components/VerseActions';
 import { useNotebook } from './lib/userdata';
+import { WebView } from './components/WebView';
 
 const DEFAULT_PREFS: Prefs = {
   theme: 'dark', layout: 'reader', tid: 'bsb', parallel: ['kjv', 'asv', 'bsb'],
@@ -66,7 +67,7 @@ export default function App() {
       if (e.key === '/') { e.preventDefault(); openSearch(); }
       else if (e.key === 'ArrowRight') { const bk = BOOKS[pos.b]; if (pos.c < bk.chapters) go(pos.b, pos.c + 1); else if (pos.b < 65) go(pos.b + 1, 1); }
       else if (e.key === 'ArrowLeft') { if (pos.c > 1) go(pos.b, pos.c - 1); else if (pos.b > 0) go(pos.b - 1, BOOKS[pos.b - 1].chapters); }
-      else if (['1', '2', '3'].includes(e.key)) setPrefs({ layout: (['reader', 'study', 'parallel'] as Layout[])[Number(e.key) - 1] });
+      else if (['1', '2', '3', '4'].includes(e.key)) setPrefs({ layout: (['reader', 'study', 'parallel', 'web'] as Layout[])[Number(e.key) - 1] });
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -82,12 +83,14 @@ export default function App() {
           <div className="body">
             {search.open && <SearchPanel key={search.n} initial={search.q} onClose={() => setSearch((s) => ({ ...s, open: false }))} />}
             <div className="main-pane">
-              {prefs.layout === 'parallel' ? (
+              {prefs.layout === 'web' ? (
+                <WebView />
+              ) : prefs.layout === 'parallel' ? (
                 <ParallelView />
               ) : (
                 <div className="reader"><ChapterText tid={prefs.tid} /></div>
               )}
-              <VerseActions />
+              {!(prefs.layout === 'web' && prefs.webTab === 'timeline') && <VerseActions />}
             </div>
             {prefs.layout === 'study' && <StudyPanel />}
             {/* The notebook takes the cross-reference slot in Deep Study and Parallel so the text keeps room. */}
