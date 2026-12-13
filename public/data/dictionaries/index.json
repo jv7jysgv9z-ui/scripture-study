@@ -1,0 +1,36 @@
+[
+ {
+  "id": "easton",
+  "name": "Easton's Bible Dictionary",
+  "short": "Easton's",
+  "year": "1897",
+  "author": "M. G. Easton",
+  "license": "Public Domain",
+  "source": "Christian Classics Ethereal Library (CCEL) ThML edition",
+  "entries": 3962,
+  "bytes": 1172014
+ },
+ {
+  "id": "smith",
+  "name": "Smith's Bible Dictionary",
+  "short": "Smith's",
+  "year": "1863 (rev. 1884)",
+  "author": "William Smith",
+  "license": "Public Domain",
+  "source": "Christian Classics Ethereal Library (CCEL) ThML edition",
+  "entries": 4561,
+  "bytes": 1186642
+ },
+ {
+  "id": "hitchcock",
+  "name": "Hitchcock's Bible Names",
+  "short": "Hitchcock",
+  "year": "1869",
+  "author": "Roswell D. Hitchcock",
+  "blurb": "Meanings of over 2,500 Bible names",
+  "license": "Public Domain",
+  "source": "Christian Classics Ethereal Library (CCEL) ThML edition",
+  "entries": 2619,
+  "bytes": 34914
+ }
+]

@@ -52,6 +52,7 @@ export function TopBar({ onHome }: { onHome: () => void }) {
       {prefs.layout === 'reader' && (
         <button className={`btn ${prefs.readerXrefs ? 'active' : ''}`} onClick={() => setPrefs({ readerXrefs: !prefs.readerXrefs })} title="Show cross references">⇄ Refs</button>
       )}
+      <button className={`btn ${prefs.library ? 'active' : ''}`} onClick={() => setPrefs({ library: prefs.library ? '' : 'commentary' })} title="Commentaries (C) and Bible dictionaries (D)">❡ Library</button>
       <button className="btn" onClick={() => openSearch()} title="Search (Ctrl+K)">⌕ Search</button>
       <select className="input theme-select" value={prefs.theme} onChange={(e) => setPrefs({ theme: e.target.value })} title="Theme">
         {THEMES.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}

@@ -12,10 +12,11 @@ import { StudyPanel } from './components/StudyPanel';
 import { ParallelView } from './components/ParallelView';
 import { SearchPanel } from './components/SearchPanel';
 import { Settings } from './components/Settings';
+import { LibraryPanel } from './components/LibraryPanel';
 
 const DEFAULT_PREFS: Prefs = {
   theme: 'dark', layout: 'reader', tid: 'bsb', parallel: ['kjv', 'asv', 'bsb'],
-  fontSize: 19, sans: false, lines: false, readerXrefs: false,
+  fontSize: 19, sans: false, lines: false, readerXrefs: false, library: '', commentary: 'mhc',
 };
 
 export default function App() {
@@ -27,6 +28,7 @@ export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [search, setSearch] = useState<{ open: boolean; q: string; n: number }>({ open: false, q: '', n: 0 });
   const [tv, setTv] = useState(0);
+  const [dictQuery, setDictQuery] = useState({ q: '', n: 0 });
 
   // Fall back if a saved translation is no longer available (e.g. module removed).
   useEffect(() => {
@@ -43,6 +45,10 @@ export default function App() {
     setFlash(v ?? null);
   }, []);
   const openSearch = useCallback((q = '') => setSearch((s) => ({ open: true, q, n: s.n + 1 })), []);
+  const openDictionary = useCallback((q: string) => {
+    setDictQuery((d) => ({ q, n: d.n + 1 }));
+    setPrefsState((p) => ({ ...p, library: 'dictionary' }));
+  }, []);
 
   const ctx: Ctx = useMemo(() => ({
     prefs, setPrefs, pos, sel, flash, go,
@@ -50,7 +56,9 @@ export default function App() {
     openSettings: () => setSettingsOpen(true),
     openSearch,
     translationsVersion: tv,
-  }), [prefs, setPrefs, pos, sel, flash, go, openSearch, tv]);
+    openDictionary,
+    dictQuery,
+  }), [prefs, setPrefs, pos, sel, flash, go, openSearch, tv, openDictionary, dictQuery]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -58,15 +66,16 @@ export default function App() {
       if (screen === 'launcher') { if (e.key === 'Enter' && !typing) setScreen('app'); return; }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSearch(); return; }
       if (e.key === 'Escape') { if (settingsOpen) setSettingsOpen(false); else if (search.open) setSearch((s) => ({ ...s, open: false })); else setSel(null); return; }
-      if (typing || settingsOpen) return;
+      if (typing || settingsOpen || e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === '/') { e.preventDefault(); openSearch(); }
       else if (e.key === 'ArrowRight') { const bk = BOOKS[pos.b]; if (pos.c < bk.chapters) go(pos.b, pos.c + 1); else if (pos.b < 65) go(pos.b + 1, 1); }
       else if (e.key === 'ArrowLeft') { if (pos.c > 1) go(pos.b, pos.c - 1); else if (pos.b > 0) go(pos.b - 1, BOOKS[pos.b - 1].chapters); }
+      else if (e.key === 'c' || e.key === 'd') { const tab = e.key === 'c' ? 'commentary' : 'dictionary'; setPrefs({ library: prefs.library === tab ? '' : tab }); }
       else if (['1', '2', '3'].includes(e.key)) setPrefs({ layout: (['reader', 'study', 'parallel'] as Layout[])[Number(e.key) - 1] });
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [screen, pos, go, openSearch, settingsOpen, search.open, setPrefs]);
+  }, [screen, pos, go, openSearch, settingsOpen, search.open, setPrefs, prefs.library]);
 
   return (
     <AppCtx.Provider value={ctx}>
@@ -83,9 +92,11 @@ export default function App() {
               <div className="reader"><ChapterText tid={prefs.tid} /></div>
             )}
             {prefs.layout === 'study' && <StudyPanel />}
-            {(prefs.layout === 'study' || (prefs.layout === 'reader' && prefs.readerXrefs) || (prefs.layout === 'parallel' && sel)) && (
+            {/* In Deep Study the commentary/dictionary panel takes the cross references' place, to leave room for the text. */}
+            {((prefs.layout === 'study' && !prefs.library) || (prefs.layout === 'reader' && prefs.readerXrefs) || (prefs.layout === 'parallel' && sel)) && (
               <XrefPanel onClose={prefs.layout === 'reader' ? () => setPrefs({ readerXrefs: false }) : prefs.layout === 'parallel' ? () => setSel(null) : undefined} />
             )}
+            {prefs.library && <LibraryPanel />}
           </div>
         </div>
       )}

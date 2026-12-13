@@ -5,7 +5,7 @@ import { getInfo } from '../lib/translations';
 import { useApp } from '../state';
 
 export function ChapterText({ tid }: { tid: string }) {
-  const { pos, sel, flash, select, go, prefs, openSettings, translationsVersion } = useApp();
+  const { pos, sel, flash, select, go, prefs, openSettings, translationsVersion, openDictionary } = useApp();
   const { verses, error, loading } = useChapter(tid, pos.b, pos.c, translationsVersion);
   const info = getInfo(tid);
   const ref = useRef<HTMLDivElement>(null);
@@ -43,6 +43,13 @@ export function ChapterText({ tid }: { tid: string }) {
               data-v={i + 1}
               className={`verse ${sel === i + 1 ? 'sel' : ''} ${flash === i + 1 ? 'flash' : ''}`}
               onClick={() => select(sel === i + 1 ? null : i + 1)}
+              onDoubleClick={() => {
+                // Double-click a word to look it up in the Bible dictionaries.
+                const word = window.getSelection()?.toString().trim().replace(/[^A-Za-z’' -]/g, '');
+                select(i + 1);
+                if (word && word.length > 1) openDictionary(word);
+              }}
+              title="Click to select · double-click a word to look it up"
             >
               <span className="vnum">{i + 1}</span>
               {t ? t : <span className="empty-verse">(not in this translation's base text)</span>}{' '}
