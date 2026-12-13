@@ -79,8 +79,11 @@ a { color: var(--accent); }
 .seg button:last-child { border-right: 0; }
 .seg button.on { background: var(--accent); color: var(--accent-contrast); }
 .nav-input { width: 170px; }
-@media (max-width: 1560px) { .brand-text { display: none; } }
-@media (max-width: 1360px) { .nav-input { width: 120px; } .topbar select.input { max-width: 150px; } .brand-text { display: none; } }
+@media (max-width: 1640px) { .brand-text { display: none; } }
+@media (max-width: 1520px) { .nav-input { width: 120px; } .topbar select.input { max-width: 150px; } .brand-text { display: none; } }
+/* Narrower windows: the toolbar buttons drop their labels (icons + tooltips stay), then the layout names shorten. */
+@media (max-width: 1600px) { .topbar .tb-label { display: none; } }
+@media (max-width: 1280px) { .topbar .tb-long { display: none; } .topbar select.input { max-width: 120px; } .nav-input { width: 100px; } }
 .topbar select.input { max-width: 210px; text-overflow: ellipsis; }
 .topbar .theme-select { max-width: 130px; }
 .parallel th select.input { max-width: 100%; flex: 1; min-width: 0; }
@@ -365,3 +368,28 @@ kbd { font-family: var(--sans); font-size: 11px; border: 1px solid var(--border)
 .ws-hit { display: flex; align-items: center; gap: 10px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 6px 10px; text-align: left; }
 .ws-hit:hover { border-color: var(--accent); }
 .ws-hit .lem { font-size: 22px; min-width: 64px; text-align: center; }
+/* Commentary and dictionary panel */
+.library .lib-bar { padding: 8px 14px; border-bottom: 1px solid var(--border); display: flex; gap: 8px; }
+.library .lib-bar .input { min-width: 0; }
+.rich { font-family: var(--serif); font-size: 15px; line-height: 1.6; }
+.rich p { margin: 0 0 .7em; }
+.rich h4 { font-family: var(--sans); font-size: 14px; margin: 1em 0 .4em; }
+.rich a { cursor: pointer; text-decoration: none; border-bottom: 1px dotted var(--accent); }
+.rich a:hover { border-bottom-style: solid; }
+.rich .sc { font-variant: small-caps; }
+.rich .fn { color: var(--muted); font-size: .85em; }
+.rich sup { color: var(--verse-num); font-family: var(--sans); font-size: .65em; font-weight: 700; }
+.centry { border-left: 3px solid transparent; padding: 4px 0 4px 10px; margin: 0 0 14px -13px; border-radius: 2px; scroll-margin-top: 8px; }
+.centry.on { border-left-color: var(--accent); background: var(--highlight); }
+.centry h5, .dict-entry h5 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .8px; color: var(--accent); }
+.centry h5 { cursor: pointer; }
+.centry.intro summary { cursor: pointer; font-weight: 600; color: var(--accent); margin-bottom: 8px; }
+.lib-credit { border-top: 1px solid var(--border); padding-top: 10px; margin-top: 20px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 14px; }
+.chip { background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; padding: 3px 10px; font-size: 12px; }
+.chip:hover, .chip.on { border-color: var(--accent); color: var(--accent); }
+.dict-entry h2 { font-family: var(--serif); margin: 4px 0 12px; font-size: 24px; }
+.dict-entry section { margin-bottom: 16px; }
+.dict-entry .meaning .rich { font-style: italic; }
+.hw-list { display: flex; flex-direction: column; }
+.hw-list .xref { background: none; text-align: left; display: block; }

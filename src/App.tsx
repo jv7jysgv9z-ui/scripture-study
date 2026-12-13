@@ -14,13 +14,14 @@ import { SearchPanel } from './components/SearchPanel';
 import { Settings } from './components/Settings';
 import { Notebook } from './components/Notebook';
 import { VerseActions } from './components/VerseActions';
-import { useNotebook } from './lib/userdata';
+import { setNotebook, useNotebook } from './lib/userdata';
 import { WebView } from './components/WebView';
 import { WordStudy } from './components/WordStudy';
+import { LibraryPanel } from './components/LibraryPanel';
 
 const DEFAULT_PREFS: Prefs = {
   theme: 'dark', layout: 'reader', tid: 'bsb', parallel: ['kjv', 'asv', 'bsb'],
-  fontSize: 19, sans: false, lines: false, readerXrefs: false,
+  fontSize: 19, sans: false, lines: false, readerXrefs: false, library: '', commentary: 'mhc',
 };
 
 export default function App() {
@@ -34,6 +35,7 @@ export default function App() {
   const [tv, setTv] = useState(0);
   const notebook = useNotebook();
   const [wordStack, setWordStack] = useState<string[]>([]);
+  const [dictQuery, setDictQuery] = useState({ q: '', n: 0 });
 
   // Fall back if a saved translation is no longer available (e.g. module removed).
   useEffect(() => {
@@ -51,6 +53,11 @@ export default function App() {
   }, []);
   const openSearch = useCallback((q = '') => setSearch((s) => ({ open: true, q, n: s.n + 1 })), []);
   const openWordStudy = useCallback((id: string) => setWordStack((st) => (st[st.length - 1] === id ? st : [...st, id])), []);
+  const openDictionary = useCallback((q: string) => {
+    setDictQuery((d) => ({ q, n: d.n + 1 }));
+    setNotebook({ open: false });
+    setPrefsState((p) => ({ ...p, library: 'dictionary' }));
+  }, []);
 
   const ctx: Ctx = useMemo(() => ({
     prefs, setPrefs, pos, sel, flash, go,
@@ -59,7 +66,9 @@ export default function App() {
     openSearch,
     openWordStudy,
     translationsVersion: tv,
-  }), [prefs, setPrefs, pos, sel, flash, go, openSearch, openWordStudy, tv]);
+    openDictionary,
+    dictQuery,
+  }), [prefs, setPrefs, pos, sel, flash, go, openSearch, openWordStudy, tv, openDictionary, dictQuery]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -67,15 +76,16 @@ export default function App() {
       if (screen === 'launcher') { if (e.key === 'Enter' && !typing) setScreen('app'); return; }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSearch(); return; }
       if (e.key === 'Escape') { if (settingsOpen) setSettingsOpen(false); else if (wordStack.length) setWordStack([]); else if (search.open) setSearch((s) => ({ ...s, open: false })); else setSel(null); return; }
-      if (typing || settingsOpen || wordStack.length) return;
+      if (typing || settingsOpen || wordStack.length || e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === '/') { e.preventDefault(); openSearch(); }
       else if (e.key === 'ArrowRight') { const bk = BOOKS[pos.b]; if (pos.c < bk.chapters) go(pos.b, pos.c + 1); else if (pos.b < 65) go(pos.b + 1, 1); }
       else if (e.key === 'ArrowLeft') { if (pos.c > 1) go(pos.b, pos.c - 1); else if (pos.b > 0) go(pos.b - 1, BOOKS[pos.b - 1].chapters); }
+      else if (e.key === 'c' || e.key === 'd') { const tab = e.key === 'c' ? 'commentary' : 'dictionary'; const next = prefs.library === tab ? '' : tab; if (next) setNotebook({ open: false }); setPrefs({ library: next }); }
       else if (['1', '2', '3', '4'].includes(e.key)) setPrefs({ layout: (['reader', 'study', 'parallel', 'web'] as Layout[])[Number(e.key) - 1] });
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [screen, pos, go, openSearch, settingsOpen, search.open, setPrefs, wordStack.length]);
+  }, [screen, pos, go, openSearch, settingsOpen, search.open, setPrefs, wordStack.length, prefs.library]);
 
   return (
     <AppCtx.Provider value={ctx}>
@@ -97,11 +107,12 @@ export default function App() {
               {!(prefs.layout === 'web' && prefs.webTab === 'timeline') && <VerseActions />}
             </div>
             {prefs.layout === 'study' && <StudyPanel />}
-            {/* The notebook takes the cross-reference slot in Deep Study and Parallel so the text keeps room. */}
-            {(!notebook.open || prefs.layout === 'reader') && (prefs.layout === 'study' || (prefs.layout === 'reader' && prefs.readerXrefs) || (prefs.layout === 'parallel' && sel)) && (
+            {/* The notebook or the commentary/dictionary panel takes the cross-reference slot in Deep Study and Parallel so the text keeps room. */}
+            {(prefs.layout === 'reader' || (!notebook.open && !prefs.library)) && (prefs.layout === 'study' || (prefs.layout === 'reader' && prefs.readerXrefs) || (prefs.layout === 'parallel' && sel)) && (
               <XrefPanel onClose={prefs.layout === 'reader' ? () => setPrefs({ readerXrefs: false }) : prefs.layout === 'parallel' ? () => setSel(null) : undefined} />
             )}
             {notebook.open && <Notebook />}
+            {!notebook.open && prefs.library && <LibraryPanel />}
             {wordStack.length > 0 && (
               <WordStudy
                 id={wordStack[wordStack.length - 1]}

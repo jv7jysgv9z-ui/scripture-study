@@ -7,10 +7,13 @@ A desktop Bible study app (Windows, macOS, Linux) built with Electron + React.
 - **Deep Study**: text + Hebrew/Greek interlinear with Strong's numbers and definitions + cross references
 - **Parallel**: compare 2–4 translations verse by verse
 - **Scripture Web**: every cross reference in the Bible as an arc diagram. *Explorer*: click a verse (or a whole chapter) to light up its links across the Bible, hover an arc to preview the other verse, click it to follow the thread. *Timeline*: watch all 300,563 links appear in the order the books were written, with traditional or critical-scholarship dates
+- **Notebook**: highlight verses in six colors, write verse notes, tag and bookmark verses, and build sermon/study outlines. Everything stays on your computer and can be exported to (and restored from) a JSON backup
 - **Word studies**: a full report for any Hebrew or Greek word: Strong's definition and derivation, how it is translated (renderings grouped and counted), grammatical forms and spellings, a by-book distribution chart (count or per 1,000 words), related words (root, derived words, words often found with it), and every occurrence with the verse text. Filter the verses by book, rendering or form. Open it from the interlinear ("Word study" button, or double-click a word) or from search
+- **Commentaries** (all public domain): Matthew Henry, John Gill, Jamieson-Fausset-Brown, Adam Clarke, Keil & Delitzsch (OT). The panel follows the chapter you're reading and jumps to the comment on the verse you click
+- **Bible dictionaries**: Easton's, Smith's and Hitchcock's Bible Names. Double-click any word in the text to look it up; select a verse to see the names and subjects in it
 - **Search**: words, exact phrase or any word, scoped to the whole Bible, a testament, or one book. Type a reference (`John 3:16`) to jump there, or a Strong's number (`G26`, `H7225`) to find every place that Hebrew/Greek word is used. Greek/Hebrew words (`agape`, `λόγος`) and English words (`love`) also list matching word studies
 - **8 themes**: Daylight, Dusk, Parchment, Midnight (OLED black), High Contrast, Glacier, Olive Grove, Royal
-- Text size, serif/sans, paragraph or verse-per-line, keyboard shortcuts (`←`/`→` chapters, `Ctrl+K` search, `1`–`4` layouts)
+- Text size, serif/sans, paragraph or verse-per-line, keyboard shortcuts (`←`/`→` chapters, `Ctrl+K` search, `1`–`4` layouts, `C` commentary, `D` dictionary)
 
 ## Translations
 
@@ -35,4 +38,4 @@ Installers for all three platforms are also built by GitHub Actions: open the **
 
 ## Data and licenses
 
-See [`public/data/SOURCES.md`](public/data/SOURCES.md). In short: cross references from OpenBible.info (CC BY); interlinear data from STEPBible.org / Tyndale House Cambridge (CC BY 4.0); Strong's dictionaries (public domain) via Open Scriptures. The build scripts for the data are in `scripts/data/`.
+See [`public/data/SOURCES.md`](public/data/SOURCES.md). In short: cross references from OpenBible.info (CC BY); interlinear data from STEPBible.org / Tyndale House Cambridge (CC BY 4.0); Strong's dictionaries (public domain) via Open Scriptures; commentaries from CrossWire SWORD modules and HelloAO, dictionaries from CCEL (all public domain). The build scripts for the data are in `scripts/data/`.

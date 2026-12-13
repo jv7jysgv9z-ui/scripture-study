@@ -48,14 +48,17 @@ export function TopBar({ onHome }: { onHome: () => void }) {
       <span className="grow" />
       <div className="seg" title="Layout (1, 2, 3, 4)">
         {([['reader', 'Reader'], ['study', 'Deep Study'], ['parallel', 'Parallel'], ['web', 'Scripture Web']] as [Layout, string][]).map(([id, label]) => (
-          <button key={id} className={prefs.layout === id ? 'on' : ''} onClick={() => setPrefs({ layout: id })}>{label}</button>
+          <button key={id} className={prefs.layout === id ? 'on' : ''} onClick={() => setPrefs({ layout: id })} title={label}>
+            {label.includes(' ') ? <><span className="tb-long">{label.split(' ')[0]} </span>{label.split(' ')[1]}</> : label}
+          </button>
         ))}
       </div>
       {prefs.layout === 'reader' && (
-        <button className={`btn ${prefs.readerXrefs ? 'active' : ''}`} onClick={() => setPrefs({ readerXrefs: !prefs.readerXrefs })} title="Show cross references">⇄ Refs</button>
+        <button className={`btn ${prefs.readerXrefs ? 'active' : ''}`} onClick={() => setPrefs({ readerXrefs: !prefs.readerXrefs })} title="Show cross references">⇄<span className="tb-label"> Refs</span></button>
       )}
-      <button className={`btn ${notebook.open ? 'active' : ''}`} onClick={() => setNotebook({ open: !notebook.open })} title="Notes, highlights, bookmarks and outlines">✎ Notebook</button>
-      <button className="btn" onClick={() => openSearch()} title="Search (Ctrl+K)">⌕ Search</button>
+      <button className={`btn ${notebook.open ? 'active' : ''}`} onClick={() => { if (!notebook.open) setPrefs({ library: '' }); setNotebook({ open: !notebook.open }); }} title="Notes, highlights, bookmarks and outlines">✎<span className="tb-label"> Notebook</span></button>
+      <button className={`btn ${prefs.library && !notebook.open ? 'active' : ''}`} onClick={() => { const on = !!prefs.library && !notebook.open; if (!on) setNotebook({ open: false }); setPrefs({ library: on ? '' : (prefs.library || 'commentary') }); }} title="Commentaries (C) and Bible dictionaries (D)">❡<span className="tb-label"> Library</span></button>
+      <button className="btn" onClick={() => openSearch()} title="Search (Ctrl+K)">⌕<span className="tb-label"> Search</span></button>
       <select className="input theme-select" value={prefs.theme} onChange={(e) => setPrefs({ theme: e.target.value })} title="Theme">
         {THEMES.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
       </select>

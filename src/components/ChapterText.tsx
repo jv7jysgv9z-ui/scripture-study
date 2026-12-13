@@ -6,7 +6,7 @@ import { useApp } from '../state';
 import { setNotebook, useChapterMarks } from '../lib/userdata';
 
 export function ChapterText({ tid }: { tid: string }) {
-  const { pos, sel, flash, select, go, prefs, openSettings, translationsVersion } = useApp();
+  const { pos, sel, flash, select, go, prefs, openSettings, translationsVersion, openDictionary } = useApp();
   const { verses, error, loading } = useChapter(tid, pos.b, pos.c, translationsVersion);
   const info = getInfo(tid);
   const ref = useRef<HTMLDivElement>(null);
@@ -45,6 +45,13 @@ export function ChapterText({ tid }: { tid: string }) {
               data-v={i + 1}
               className={`verse ${sel === i + 1 ? 'sel' : ''} ${flash === i + 1 ? 'flash' : ''} ${marks.hl[i + 1] ? 'hl hl-' + marks.hl[i + 1] : ''}`}
               onClick={() => select(sel === i + 1 ? null : i + 1)}
+              onDoubleClick={() => {
+                // Double-click a word to look it up in the Bible dictionaries.
+                const word = window.getSelection()?.toString().trim().replace(/[^A-Za-z’' -]/g, '');
+                select(i + 1);
+                if (word && word.length > 1) openDictionary(word);
+              }}
+              title="Click to select · double-click a word to look it up"
             >
               {marks.bm.has(i + 1) && <span className="bm-glyph in-text" title="Bookmarked" />}
               <span className="vnum">{i + 1}</span>
