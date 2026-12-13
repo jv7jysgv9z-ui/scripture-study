@@ -26,6 +26,8 @@ export interface Ctx {
   select: (v: number | null) => void;
   openSettings: () => void;
   openSearch: (q?: string) => void;
+  /** Open the word study report for a Strong's number (e.g. "G26"). */
+  openWordStudy: (id: string) => void;
   translationsVersion: number;
 }
 export const AppCtx = createContext<Ctx>(null as unknown as Ctx);

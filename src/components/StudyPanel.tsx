@@ -4,7 +4,7 @@ import { useAsync } from '../lib/hooks';
 import { useApp } from '../state';
 
 export function StudyPanel() {
-  const { pos, sel, openSearch } = useApp();
+  const { pos, sel, openSearch, openWordStudy } = useApp();
   const [strongs, setStrongs] = useState<string | null>(null);
   const isOT = pos.b < 39;
   const { val: words, err } = useAsync(async () => {
@@ -20,7 +20,7 @@ export function StudyPanel() {
   const renderWords = (ws: IWord[]) => (
     <div className={`il ${isOT ? 'rtl' : ''}`}>
       {ws.map((w, i) => (
-        <button key={i} className={`word ${strongs === w[2] ? 'on' : ''}`} onClick={() => setStrongs(w[2])} title={w[3]}>
+        <button key={i} className={`word ${strongs === w[2] ? 'on' : ''}`} onClick={() => setStrongs(w[2])} onDoubleClick={() => w[2] && openWordStudy(w[2].split('+')[0])} title={`${w[3]} · double-click for a word study`}>
           <span className={`orig ${isOT ? 'heb' : 'grk'}`}>{w[0]}</span>
           <span className="tr">{w[1]}</span>
           <span className="gl">{w[4]}</span>
@@ -38,7 +38,7 @@ export function StudyPanel() {
       </header>
       <div className="content">
         {!sel ? (
-          <p className="muted">Click a verse to see the {isOT ? 'Hebrew' : 'Greek'} words behind it, with Strong's numbers. Click any word for its definition.</p>
+          <p className="muted">Click a verse to see the {isOT ? 'Hebrew' : 'Greek'} words behind it, with Strong's numbers. Click any word for its definition, then open a full word study.</p>
         ) : err ? (
           <p className="err">{err}</p>
         ) : !words ? (
@@ -66,9 +66,14 @@ export function StudyPanel() {
                   {entry.kjv && (<><dt>KJV renderings</dt><dd>{entry.kjv}</dd></>)}
                   {entry.deriv && (<><dt>Derivation</dt><dd>{entry.deriv}</dd></>)}
                 </dl>
-                <button className="btn" style={{ marginTop: 12 }} onClick={() => openSearch(strongs.split('+')[0])}>
-                  Find every use of {strongs.split('+')[0]}
-                </button>
+                <div className="row" style={{ marginTop: 12, flexWrap: 'wrap' }}>
+                  <button className="btn primary" onClick={() => openWordStudy(strongs.split('+')[0])}>
+                    Word study
+                  </button>
+                  <button className="btn" onClick={() => openSearch(strongs.split('+')[0])}>
+                    Find every use of {strongs.split('+')[0]}
+                  </button>
+                </div>
               </div>
             ) : strongs ? (
               <div className="lex muted">No lexicon entry for {strongs}.</div>
