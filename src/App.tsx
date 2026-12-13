@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { BOOKS } from './lib/data';
 import { loadSetting, saveSetting } from './lib/store';
 import { getInfo } from './lib/translations';
@@ -18,6 +18,9 @@ import { setNotebook, useNotebook } from './lib/userdata';
 import { WebView } from './components/WebView';
 import { WordStudy } from './components/WordStudy';
 import { LibraryPanel } from './components/LibraryPanel';
+import { PhoneNav } from './components/PhoneNav';
+import { UpdateBanner } from './components/UpdateBanner';
+import { PHONE_QUERY, useMedia } from './lib/hooks';
 
 const DEFAULT_PREFS: Prefs = {
   theme: 'dark', layout: 'reader', tid: 'bsb', parallel: ['kjv', 'asv', 'bsb'],
@@ -36,6 +39,9 @@ export default function App() {
   const notebook = useNotebook();
   const [wordStack, setWordStack] = useState<string[]>([]);
   const [dictQuery, setDictQuery] = useState({ q: '', n: 0 });
+  const phone = useMedia(PHONE_QUERY);
+  const [studyTab, setStudyTab] = useState<'words' | 'refs'>('words');
+  const [sheetMax, setSheetMax] = useState(false);
 
   // Fall back if a saved translation is no longer available (e.g. module removed).
   useEffect(() => {
@@ -92,6 +98,65 @@ export default function App() {
       {screen === 'launcher' ? (
         <Launcher prefs={prefs} pos={pos} setPrefs={setPrefs} onOpen={(layout) => { setPrefs({ layout }); setScreen('app'); }} />
       ) : (
+        phone ? (
+        <div className="app phone">
+          <TopBar onHome={() => setScreen('launcher')} phone />
+          <div className="body">
+            {search.open && <SearchPanel key={search.n} initial={search.q} onClose={() => setSearch((s) => ({ ...s, open: false }))} />}
+            <div className="main-pane">
+              {prefs.layout === 'web' ? (
+                <WebView />
+              ) : prefs.layout === 'parallel' ? (
+                <ParallelView />
+              ) : (
+                <div className="reader"><ChapterText tid={prefs.tid} /></div>
+              )}
+              {/* The notebook and library sheets have their own verse tools, and the bar would cover the little text left above them. */}
+              {!(prefs.layout === 'web' && prefs.webTab === 'timeline') && !notebook.open && !prefs.library && <VerseActions />}
+            </div>
+            {/* Phone: at most one panel, as a sheet under the text. Tap the grip to make it taller. */}
+            {(() => {
+              let panel: React.ReactNode = null;
+              let tabs: React.ReactNode = null;
+              if (notebook.open) panel = <Notebook />;
+              else if (prefs.library) panel = <LibraryPanel />;
+              else if (prefs.layout === 'study' && sel) {
+                tabs = (
+                  <div className="sheet-tabs">
+                    <div className="seg">
+                      <button className={studyTab === 'words' ? 'on' : ''} onClick={() => setStudyTab('words')}>Hebrew/Greek</button>
+                      <button className={studyTab === 'refs' ? 'on' : ''} onClick={() => setStudyTab('refs')}>Cross refs</button>
+                    </div>
+                    <span className="grow" />
+                    <button className="btn ghost" onClick={() => setSel(null)} aria-label="Close">✕</button>
+                  </div>
+                );
+                panel = studyTab === 'words' ? <StudyPanel /> : <XrefPanel />;
+              } else if ((prefs.layout === 'reader' || prefs.layout === 'parallel') && prefs.readerXrefs && sel) {
+                panel = <XrefPanel onClose={() => setSel(null)} />;
+              }
+              if (!panel) return null;
+              return (
+                <div className={`sheet ${sheetMax ? 'max' : ''}`}>
+                  <button className="sheet-grip" onClick={() => setSheetMax((m) => !m)} aria-label={sheetMax ? 'Make panel smaller' : 'Make panel taller'}><span /></button>
+                  {tabs}
+                  {panel}
+                </div>
+              );
+            })()}
+            {wordStack.length > 0 && (
+              <WordStudy
+                id={wordStack[wordStack.length - 1]}
+                canBack={wordStack.length > 1}
+                onBack={() => setWordStack((st) => st.slice(0, -1))}
+                onOpen={openWordStudy}
+                onClose={() => setWordStack([])}
+              />
+            )}
+          </div>
+          <PhoneNav onHome={() => setScreen('launcher')} />
+        </div>
+        ) : (
         <div className="app">
           <TopBar onHome={() => setScreen('launcher')} />
           <div className="body">
@@ -124,7 +189,9 @@ export default function App() {
             )}
           </div>
         </div>
+        )
       )}
+      <UpdateBanner />
       {settingsOpen && <Settings onClose={() => setSettingsOpen(false)} onTranslationsChanged={() => setTv((n) => n + 1)} />}
     </AppCtx.Provider>
   );

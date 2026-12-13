@@ -31,3 +31,18 @@ export function useAsync<T>(fn: () => Promise<T>, deps: unknown[]) {
   }, deps);
   return { val, err };
 }
+
+/** Screens narrower than this get the phone layout: one column, bottom tab bar, panels as sheets. */
+export const PHONE_QUERY = '(max-width: 760px)';
+
+export function useMedia(query: string) {
+  const [match, setMatch] = useState(() => window.matchMedia(query).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(query);
+    const f = () => setMatch(mq.matches);
+    f();
+    mq.addEventListener('change', f);
+    return () => mq.removeEventListener('change', f);
+  }, [query]);
+  return match;
+}

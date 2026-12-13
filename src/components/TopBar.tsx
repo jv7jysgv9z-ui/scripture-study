@@ -5,24 +5,42 @@ import { THEMES } from '../themes';
 import { useApp, type Layout } from '../state';
 import { setNotebook, useNotebook } from '../lib/userdata';
 
-export function TranslationSelect({ value, onChange, title }: { value: string; onChange: (id: string) => void; title?: string }) {
+export function TranslationSelect({ value, onChange, title, short }: { value: string; onChange: (id: string) => void; title?: string; short?: boolean }) {
   const { translationsVersion } = useApp();
   void translationsVersion;
   return (
     <select className="input" value={value} onChange={(e) => onChange(e.target.value)} title={title ?? 'Translation'}>
       {listTranslations().map((t) => (
-        <option key={t.id} value={t.id}>{t.abbrev}{t.kind === 'locked' ? ' 🔒' : ''} — {t.name}</option>
+        <option key={t.id} value={t.id}>{t.abbrev}{t.kind === 'locked' ? ' 🔒' : ''}{short ? '' : ` — ${t.name}`}</option>
       ))}
     </select>
   );
 }
 
-export function TopBar({ onHome }: { onHome: () => void }) {
+export function TopBar({ onHome, phone }: { onHome: () => void; phone?: boolean }) {
   const { prefs, setPrefs, pos, go, openSettings, openSearch } = useApp();
   const [nav, setNav] = useState('');
   const notebook = useNotebook();
   useEffect(() => setNav(''), [pos.b, pos.c]);
   const book = BOOKS[pos.b];
+
+  if (phone) {
+    // Phone: just the passage, translation and search. Layouts and tools live in the bottom tab bar.
+    return (
+      <div className="topbar">
+        <select className="input book-select" value={pos.b} onChange={(e) => go(Number(e.target.value), 1)} aria-label="Book">
+          <optgroup label="Old Testament">{BOOKS.slice(0, 39).map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</optgroup>
+          <optgroup label="New Testament">{BOOKS.slice(39).map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</optgroup>
+        </select>
+        <select className="input ch-select" value={pos.c} onChange={(e) => go(pos.b, Number(e.target.value))} aria-label="Chapter">
+          {Array.from({ length: book.chapters }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}
+        </select>
+        {prefs.layout !== 'parallel' && <TranslationSelect value={prefs.tid} onChange={(tid) => setPrefs({ tid })} short />}
+        <span className="grow" />
+        <button className="btn icon-btn" onClick={() => openSearch()} aria-label="Search or go to a passage">⌕</button>
+      </div>
+    );
+  }
 
   return (
     <div className="topbar">

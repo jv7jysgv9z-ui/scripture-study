@@ -1,6 +1,6 @@
 # Scripture Study
 
-A desktop Bible study app (Windows, macOS, Linux) built with Electron + React.
+A Bible study app built with React: a desktop app (Windows, macOS, Linux, via Electron) and the same app as a website you can install on a phone's home screen.
 
 - **Launcher** to pick a layout and theme each time you open it
 - **Reader**: a calm, single-column page; cross references slide in on demand
@@ -35,6 +35,15 @@ npm run dist       # build an installer for your OS into release/
 ```
 
 Installers for all three platforms are also built by GitHub Actions: open the **Actions** tab → **Build desktop installers** → **Run workflow**, then download the files from the finished run. Builds are unsigned, so Windows SmartScreen and macOS Gatekeeper will warn the first time (on macOS, right-click the app → Open).
+
+## Web and phone version
+
+`npm run build` also produces an installable web app (PWA) in `dist/`. Under 760 px wide it switches to a phone layout: one column, a bottom tab bar (Read, Study, Compare, Web, More), and the interlinear, cross references, notebook and library open as a sheet under the text (tap its grip to make it taller). Wider browser windows get the full desktop layout.
+
+- **Hosting**: `vercel.json` is set up for [Vercel](https://vercel.com) (free Hobby plan). Import the repository in Vercel and every push to `main` redeploys. `api/esv.js` is a small Vercel function that passes ESV requests to api.esv.org with the user's own key, since the ESV API can't be called straight from a web page.
+- **Offline**: a service worker (`pwa/sw.js`, filled in at build time by the plugin in `vite.config.ts`) keeps the app and about 22 MB of core data (BSB/KJV/ASV, cross references, Strong's) on the device. Anything else is saved the first time it's opened, and **Settings → Offline** downloads whole sections (interlinear, word studies, Scripture Web, each commentary, dictionaries).
+- **Your data**: notes, highlights and imported translations stay in the browser on that device. Use **Notebook → Backup** to move them between devices.
+- To try it locally: `npm run build && npx vite preview`.
 
 ## Data and licenses
 

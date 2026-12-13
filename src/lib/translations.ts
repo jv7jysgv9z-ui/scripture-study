@@ -107,9 +107,20 @@ async function esvCall(endpoint: 'text' | 'search', params: Record<string, strin
   const key = getEsvKey();
   if (!key) throw new Error('No ESV API key set');
   if (window.desktop?.esv) return window.desktop.esv(endpoint, params, key);
-  const url = new URL(`https://api.esv.org/v3/passage/${endpoint}/`);
-  for (const [k, v] of Object.entries(params)) url.searchParams.set(k, String(v));
-  const r = await fetch(url, { headers: { Authorization: `Token ${key}` } });
+  const headers = { Authorization: `Token ${key}` };
+  // On the hosted web app, api/esv (a small pass-through on the same site) calls api.esv.org,
+  // because the ESV API does not allow calls straight from a web page. Your key is sent only
+  // with each request and is never stored on the server.
+  const proxied = new URL('api/esv', document.baseURI);
+  proxied.searchParams.set('endpoint', endpoint);
+  for (const [k, v] of Object.entries(params)) proxied.searchParams.set(k, String(v));
+  let r = await fetch(proxied, { headers }).catch(() => null);
+  if (!r || r.status === 404 || !(r.headers.get('content-type') ?? '').includes('json')) {
+    if (!navigator.onLine) throw new Error('The ESV needs an internet connection. The built-in translations work offline.');
+    const url = new URL(`https://api.esv.org/v3/passage/${endpoint}/`);
+    for (const [k, v] of Object.entries(params)) url.searchParams.set(k, String(v));
+    r = await fetch(url, { headers });
+  }
   if (!r.ok) throw new Error(`ESV API error ${r.status}`);
   return r.json();
 }
