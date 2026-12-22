@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react';
-import { getChapter } from './translations';
+import { getChapter, MissingBookError } from './translations';
 
 export function useChapter(tid: string, b: number, c: number, version = 0) {
-  const [state, setState] = useState<{ verses: string[] | null; error: string | null; loading: boolean }>({ verses: null, error: null, loading: true });
+  const [state, setState] = useState<{ verses: string[] | null; error: string | null; missingBook?: boolean; loading: boolean }>({ verses: null, error: null, loading: true });
   useEffect(() => {
     let live = true;
     setState((s) => ({ ...s, loading: true, error: null }));
     getChapter(tid, b, c)
       .then((verses) => live && setState({ verses, error: null, loading: false }))
-      .catch((e) => live && setState({ verses: null, error: String(e.message ?? e), loading: false }));
+      .catch((e) => live && setState({ verses: null, error: String(e.message ?? e), missingBook: e instanceof MissingBookError, loading: false }));
     return () => {
       live = false;
     };

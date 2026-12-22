@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { findBook } from '../lib/data';
-import { deleteModule, getEsvKey, listTranslations, parseModule, saveModule, setEsvKey, type ImportResult } from '../lib/translations';
+import { coverageNote, deleteModule, getEsvKey, listTranslations, parseModule, saveModule, setEsvKey, type ImportResult } from '../lib/translations';
 import { THEMES } from '../themes';
 import { useApp } from '../state';
 
@@ -76,10 +76,10 @@ function Translations({ onChanged }: { onChanged: () => void }) {
       <div className="tlist">
         {list.map((t) => (
           <div key={t.id} className="titem">
-            <strong style={{ width: 56 }}>{t.abbrev}</strong>
+            <strong style={{ minWidth: 76 }}>{t.abbrev}</strong>
             <div className="grow">
               <div>{t.name}</div>
-              <div className="muted small">{t.kind === 'locked' ? t.unlockHint : t.license}</div>
+              <div className="muted small">{t.kind === 'locked' ? t.unlockHint : t.license}{coverageNote(t) ? ` · ${coverageNote(t)}` : ''}</div>
             </div>
             <span className={`badge ${t.kind === 'locked' ? '' : 'ok'}`}>
               {{ bundled: 'Built in', esv: 'Online (ESV API)', imported: 'Imported', locked: 'Locked' }[t.kind]}
@@ -93,7 +93,7 @@ function Translations({ onChanged }: { onChanged: () => void }) {
 
       <h4>Why aren't ESV, NKJV and NIV built in?</h4>
       <p className="muted">
-        Those translations are copyrighted by their publishers, so they can't be shipped inside the app. KJV, ASV and BSB are public domain and come built in.
+        Those translations are copyrighted by their publishers, so they can't be shipped inside the app. Every built-in translation above is public domain or under an open licence that allows sharing it.
         You can still read the others legally:
       </p>
 
