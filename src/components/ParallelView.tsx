@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { BOOKS } from '../lib/data';
 import { getChapter, getInfo } from '../lib/translations';
 import { useApp } from '../state';
@@ -9,6 +9,7 @@ export function ParallelView() {
   const { prefs, setPrefs, pos, sel, select, go, flash, translationsVersion } = useApp();
   const ids = prefs.parallel;
   const [cols, setCols] = useState<(string[] | string)[]>([]);
+  const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let live = true;
@@ -17,8 +18,9 @@ export function ParallelView() {
   }, [ids.join(','), pos.b, pos.c, translationsVersion]);
 
   useEffect(() => {
-    if (flash) document.querySelector(`.parallel tr[data-v="${flash}"]`)?.scrollIntoView({ block: 'center' });
-    else document.querySelector('.parallel')?.scrollTo({ top: 0 });
+    // Scoped to this view: split screen can show two parallel tables at once.
+    if (flash) root.current?.querySelector(`tr[data-v="${flash}"]`)?.scrollIntoView({ block: 'center' });
+    else root.current?.scrollTo({ top: 0 });
   }, [cols, flash]);
 
   const n = Math.max(0, ...cols.map((c) => (Array.isArray(c) ? c.length : 0)));
@@ -27,7 +29,7 @@ export function ParallelView() {
   const marks = useChapterMarks(pos.b, pos.c);
 
   return (
-    <div className="parallel">
+    <div className="parallel" ref={root}>
       <table>
         <thead>
           <tr>

@@ -9,7 +9,7 @@ import { previewTid } from './XrefPanel';
 
 /** Floating toolbar for the selected verse: highlight, note, bookmark, add to outline, copy. Shown in every layout. */
 export function VerseActions() {
-  const { pos, sel, select, prefs } = useApp();
+  const { pos, sel, select, prefs, keysActive = true } = useApp();
   const data = useUserData();
   const [copied, setCopied] = useState(false);
   const key = sel ? refKey(pos.b, pos.c, sel) : 0;
@@ -38,7 +38,7 @@ export function VerseActions() {
 
   // Keyboard: N new note, B bookmark, H highlight (repeats cycle colors), 0 / Delete clears the highlight.
   useEffect(() => {
-    if (!key) return;
+    if (!key || !keysActive) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       if ((e.target as HTMLElement)?.closest('input, select, textarea, [contenteditable]') || document.querySelector('.modal-back')) return;

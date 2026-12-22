@@ -45,7 +45,7 @@ function rowLabel(b: number, r: CommentaryRow) {
   return formatRange(refKey(b, r[0], r[1]), r[2] > r[1] ? refKey(b, r[0], r[2]) : 0);
 }
 
-function CommentaryView() {
+export function CommentaryView() {
   const { prefs, setPrefs, pos, sel, go } = useApp();
   const onClick = useRichClicks();
   const scroller = useRef<HTMLDivElement>(null);
@@ -122,7 +122,7 @@ function CommentaryView() {
 
 const DICT_ORDER = ['hitchcock', 'easton', 'smith'];
 
-function DictionaryView() {
+export function DictionaryView() {
   const { dictQuery, sel, pos, prefs } = useApp();
   const onClick = useRichClicks();
   const [q, setQ] = useState(dictQuery.q);

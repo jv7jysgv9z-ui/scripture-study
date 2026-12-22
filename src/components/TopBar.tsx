@@ -56,6 +56,7 @@ export function TopBar({ onHome }: { onHome: () => void }) {
       {prefs.layout === 'reader' && (
         <button className={`btn ${prefs.readerXrefs ? 'active' : ''}`} onClick={() => setPrefs({ readerXrefs: !prefs.readerXrefs })} title="Show cross references">⇄<span className="tb-label"> Refs</span></button>
       )}
+      <button className={`btn ${prefs.split ? 'active' : ''}`} onClick={() => setPrefs({ split: !prefs.split })} title="Split screen: a second pane with its own passage, translation or tool (S)">◫<span className="tb-label"> Split</span></button>
       <button className={`btn ${notebook.open ? 'active' : ''}`} onClick={() => { if (!notebook.open) setPrefs({ library: '' }); setNotebook({ open: !notebook.open }); }} title="Notes, highlights, bookmarks and outlines">✎<span className="tb-label"> Notebook</span></button>
       <button className={`btn ${prefs.library && !notebook.open ? 'active' : ''}`} onClick={() => { const on = !!prefs.library && !notebook.open; if (!on) setNotebook({ open: false }); setPrefs({ library: on ? '' : (prefs.library || 'commentary') }); }} title="Commentaries (C) and Bible dictionaries (D)">❡<span className="tb-label"> Library</span></button>
       <button className="btn" onClick={() => openSearch()} title="Search (Ctrl+K)">⌕<span className="tb-label"> Search</span></button>
