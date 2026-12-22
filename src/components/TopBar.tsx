@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { BOOKS, parseRef } from '../lib/data';
-import { listTranslations } from '../lib/translations';
+import { GROUP_LABELS, coverageNote, listTranslations, type TranslationInfo } from '../lib/translations';
 import { THEMES } from '../themes';
 import { useApp, type Layout } from '../state';
 import { setNotebook, useNotebook } from '../lib/userdata';
@@ -8,10 +8,21 @@ import { setNotebook, useNotebook } from '../lib/userdata';
 export function TranslationSelect({ value, onChange, title }: { value: string; onChange: (id: string) => void; title?: string }) {
   const { translationsVersion } = useApp();
   void translationsVersion;
+  const groups = new Map<string, TranslationInfo[]>();
+  for (const t of listTranslations()) {
+    const g = t.kind === 'bundled' ? t.group ?? 'core' : t.kind === 'esv' ? 'esv' : t.kind;
+    if (!groups.has(g)) groups.set(g, []);
+    groups.get(g)!.push(t);
+  }
   return (
     <select className="input" value={value} onChange={(e) => onChange(e.target.value)} title={title ?? 'Translation'}>
-      {listTranslations().map((t) => (
-        <option key={t.id} value={t.id}>{t.abbrev}{t.kind === 'locked' ? ' 🔒' : ''} — {t.name}</option>
+      {[...groups].map(([g, list]) => (
+        <optgroup key={g} label={GROUP_LABELS[g] ?? g}>
+          {list.map((t) => {
+            const note = t.group === 'partial' ? coverageNote(t) : undefined;
+            return <option key={t.id} value={t.id}>{t.abbrev}{t.kind === 'locked' ? ' 🔒' : ''} — {t.name}{note ? ` (${note.toLowerCase()})` : ''}</option>;
+          })}
+        </optgroup>
       ))}
     </select>
   );

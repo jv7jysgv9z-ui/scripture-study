@@ -1,13 +1,13 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { BOOKS } from '../lib/data';
 import { useChapter } from '../lib/hooks';
-import { getInfo } from '../lib/translations';
+import { availableBooks, getInfo } from '../lib/translations';
 import { useApp } from '../state';
 import { setNotebook, useChapterMarks } from '../lib/userdata';
 
 export function ChapterText({ tid }: { tid: string }) {
   const { pos, sel, flash, select, go, prefs, openSettings, translationsVersion, openDictionary } = useApp();
-  const { verses, error, loading } = useChapter(tid, pos.b, pos.c, translationsVersion);
+  const { verses, error, missingBook, loading } = useChapter(tid, pos.b, pos.c, translationsVersion);
   const info = getInfo(tid);
   const ref = useRef<HTMLDivElement>(null);
   const book = BOOKS[pos.b];
@@ -33,6 +33,8 @@ export function ChapterText({ tid }: { tid: string }) {
           <p>{info.unlockHint}</p>
           <button className="btn primary" onClick={openSettings}>Open translation settings</button>
         </div>
+      ) : missingBook ? (
+        <MissingBook tid={tid} message={error ?? ''} />
       ) : error ? (
         <div className="locked err">Couldn't load this chapter: {error}</div>
       ) : loading && !verses ? (
@@ -68,6 +70,26 @@ export function ChapterText({ tid }: { tid: string }) {
         <button className="btn" onClick={next} disabled={pos.b === 65 && pos.c === book.chapters}>Next →</button>
       </div>
       {info?.notice && <div className="notice">{info.notice}</div>}
+    </div>
+  );
+}
+
+/** Shown when a partial translation (e.g. New Testament only) doesn't have the current book. */
+function MissingBook({ tid, message }: { tid: string; message: string }) {
+  const { pos, go } = useApp();
+  const [books, setBooks] = useState<number[]>([]);
+  useEffect(() => { availableBooks(tid).then(setBooks).catch(() => setBooks([])); }, [tid]);
+  // nearest book this translation has, looking forward first
+  const next = books.find((b) => b > pos.b) ?? books[books.length - 1];
+  const prev = [...books].reverse().find((b) => b < pos.b);
+  return (
+    <div className="locked">
+      <strong>{message}</strong>
+      <p>Pick another translation above, or jump to a book it includes.</p>
+      <div className="row">
+        {prev !== undefined && <button className="btn" onClick={() => go(prev, 1)}>← {BOOKS[prev].name}</button>}
+        {next !== undefined && next !== prev && <button className="btn primary" onClick={() => go(next, 1)}>{BOOKS[next].name} →</button>}
+      </div>
     </div>
   );
 }

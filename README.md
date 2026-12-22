@@ -20,6 +20,7 @@ A desktop Bible study app (Windows, macOS, Linux) built with Electron + React.
 | Translation | How it works |
 |---|---|
 | KJV, ASV (1901), BSB | Public domain, built in, fully offline |
+| 38 more free translations | Built in and offline. Modern: WEB, WEB British, World Messianic, MSB, FBV, T4T, Orthodox Jewish Bible, NHEB, LEB, BBE. Literal: LSV, ULB, ACV, YLT, Rotherham. Classic: RV (1885), ASV Byzantine, Douay-Rheims, Darby, Geneva (1599), Webster, Revised Webster, AKJV, UKJV. OT only: JPS (1917), Masoretic English Tanakh, Leeser, Brenton Septuagint. NT only: Text-Critical NT, Tyndale, Family 35, Anderson, Twentieth Century NT. Partial: Noyes, OEB, One Unity Resource Bible, Plain English Version, Wycliffe. Licences and sources are in `public/data/SOURCES.md` |
 | ESV | Copyrighted by Crossway. Paste your free personal API key from [api.esv.org](https://api.esv.org/) in **Settings → Translations**; chapters load online |
 | NKJV, NIV, others | Copyrighted, so they can't be shipped in this repo. If you own a licensed digital copy, import it in **Settings → Translations** (CSV/TSV `book,chapter,verse,text`, or JSON). It is stored only on your computer |
 
