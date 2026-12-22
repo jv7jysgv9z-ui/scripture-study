@@ -38,6 +38,12 @@ npm run dist       # build an installer for your OS into release/
 
 Installers for all three platforms are also built by GitHub Actions: open the **Actions** tab → **Build desktop installers** → **Run workflow**, then download the files from the finished run. Builds are unsigned, so Windows SmartScreen and macOS Gatekeeper will warn the first time (on macOS, right-click the app → Open).
 
+### Updates
+
+Installed copies check this repo's latest GitHub Release when they start (and every few hours). On Windows and Linux (AppImage) the new version downloads in the background and installs when you restart; a notice offers **Restart now**. macOS builds are unsigned, which Apple doesn't allow to replace themselves, so on a Mac the app shows a **Download** link instead. Settings → About shows the version and has a **Check for updates** button.
+
+To ship an update, bump `version` in `package.json` on `main` and run the **Build desktop installers** workflow. It publishes the installers plus the `latest*.yml` and `.blockmap` files the updater reads. Versions before 0.3.0 have no updater, so install 0.3.0 by hand once.
+
 ## Data and licenses
 
 See [`public/data/SOURCES.md`](public/data/SOURCES.md). In short: cross references from OpenBible.info (CC BY); interlinear data from STEPBible.org / Tyndale House Cambridge (CC BY 4.0); Strong's dictionaries (public domain) via Open Scriptures; commentaries from CrossWire SWORD modules and HelloAO, dictionaries from CCEL (all public domain). The build scripts for the data are in `scripts/data/`.

@@ -354,6 +354,11 @@ export async function deleteModule(id: string) {
 
 declare global {
   interface Window {
-    desktop?: { isDesktop: boolean; esv: (endpoint: string, params: object, key: string) => Promise<any> };
+    desktop?: {
+      isDesktop: boolean;
+      esv: (endpoint: string, params: object, key: string) => Promise<any>;
+      version?: () => Promise<string>;
+      updates?: import('./updates').DesktopUpdates;
+    };
   }
 }
