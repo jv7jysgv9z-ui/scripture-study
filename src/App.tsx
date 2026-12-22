@@ -19,6 +19,7 @@ import { WebView } from './components/WebView';
 import { WordStudy } from './components/WordStudy';
 import { LibraryPanel } from './components/LibraryPanel';
 import { SplitDivider, SplitPane } from './components/SplitPane';
+import { UpdateBanner } from './components/UpdateBanner';
 
 const DEFAULT_PREFS: Prefs = {
   theme: 'dark', layout: 'reader', tid: 'bsb', parallel: ['kjv', 'asv', 'bsb'],
@@ -159,6 +160,7 @@ export default function App() {
           </div>
         </div>
       )}
+      <UpdateBanner />
       {settingsOpen && <Settings onClose={() => setSettingsOpen(false)} onTranslationsChanged={() => setTv((n) => n + 1)} />}
     </AppCtx.Provider>
   );

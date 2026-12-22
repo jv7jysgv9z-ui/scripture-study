@@ -2,6 +2,7 @@
 const { app, BrowserWindow, protocol, net, ipcMain, shell } = require('electron');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
+const { initUpdater } = require('./updater.cjs');
 
 protocol.registerSchemesAsPrivileged([
   { scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true } },
@@ -60,6 +61,7 @@ app.whenReady().then(() => {
     return JSON.parse(body);
   });
 
+  initUpdater();
   createWindow();
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();

@@ -1,7 +1,7 @@
 {
   "name": "scripture-study",
   "productName": "Scripture Study",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Desktop Bible study app with Reader, Deep Study and Parallel layouts, Strong's interlinear, cross references and themes",
   "main": "electron/main.cjs",
   "private": true,
@@ -37,13 +37,25 @@
       "target": [
         "dmg"
       ],
-      "category": "public.app-category.reference"
+      "category": "public.app-category.reference",
+      "artifactName": "Scripture-Study-${version}.${ext}"
     },
     "linux": {
       "target": [
         "AppImage"
       ],
-      "category": "Education"
+      "category": "Education",
+      "artifactName": "Scripture-Study-${version}.${ext}"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "jv7jysgv9z-ui",
+        "repo": "scripture-study"
+      }
+    ],
+    "nsis": {
+      "artifactName": "Scripture-Study-Setup-${version}.${ext}"
     }
   },
   "devDependencies": {
@@ -59,6 +71,7 @@
     "wait-on": "^9.5.1"
   },
   "dependencies": {
+    "electron-updater": "^6.8.11",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

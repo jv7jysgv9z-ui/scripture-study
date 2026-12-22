@@ -3,6 +3,7 @@ import { findBook } from '../lib/data';
 import { deleteModule, getEsvKey, listTranslations, parseModule, saveModule, setEsvKey, type ImportResult } from '../lib/translations';
 import { THEMES } from '../themes';
 import { useApp } from '../state';
+import { describeStatus, updatesApi, useAppVersion, useUpdateStatus } from '../lib/updates';
 
 export function Settings({ onClose, onTranslationsChanged }: { onClose: () => void; onTranslationsChanged: () => void }) {
   const [tab, setTab] = useState<'translations' | 'display' | 'about'>('translations');
@@ -170,6 +171,7 @@ function About() {
   return (
     <div style={{ lineHeight: 1.6 }}>
       <p><strong>Scripture Study</strong> — a desktop Bible study app.</p>
+      <Updates />
       <h4>Data sources</h4>
       <ul>
         <li>King James Version, American Standard Version (1901), Berean Standard Bible — public domain.</li>
@@ -179,5 +181,33 @@ function About() {
         <li>ESV text, when enabled, from the ESV API, © Crossway. Used by permission.</li>
       </ul>
     </div>
+  );
+}
+
+function Updates() {
+  const version = useAppVersion();
+  const s = useUpdateStatus();
+  const api = updatesApi();
+  if (!api || !s) return null;
+  const busy = s.state === 'checking' || s.state === 'downloading';
+  return (
+    <>
+      <h4>Updates</h4>
+      <p style={{ margin: '4px 0' }}>
+        Version {version ?? '…'}. {s.manual
+          ? 'The app checks GitHub for new versions when it starts and links you to the download.'
+          : 'New versions download automatically and install when you restart the app.'}
+      </p>
+      <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+        {s.state === 'downloaded' ? (
+          <button className="btn primary" onClick={() => api.install()}>Restart and update</button>
+        ) : s.state === 'available' && s.manual ? (
+          <button className="btn primary" onClick={() => api.openDownload()}>Download version {s.version}</button>
+        ) : (
+          <button className="btn" disabled={busy || s.state === 'dev'} onClick={() => api.check()}>Check for updates</button>
+        )}
+        <span style={{ opacity: 0.8 }}>{describeStatus(s)}</span>
+      </div>
+    </>
   );
 }
