@@ -393,3 +393,31 @@ kbd { font-family: var(--sans); font-size: 11px; border: 1px solid var(--border)
 .dict-entry .meaning .rich { font-style: italic; }
 .hw-list { display: flex; flex-direction: column; }
 .hw-list .xref { background: none; text-align: left; display: block; }
+
+/* ---------- Split screen ---------- */
+.panes { flex: 1; min-width: 0; display: flex; min-height: 0; }
+.panes.is-split .main-pane { min-width: 0; }
+.split-pane { flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 0; }
+.split-bar { display: flex; align-items: center; gap: 6px; padding: 6px 10px; background: var(--surface); border-bottom: 1px solid var(--border); overflow-x: auto; }
+.split-bar > * { flex-shrink: 0; }
+.split-bar select.input { max-width: 170px; text-overflow: ellipsis; }
+.split-body { flex: 1; min-height: 0; display: flex; position: relative; container-type: inline-size; }
+.split-body .page { padding: 28px 28px 110px; }
+.split-lib { flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 0; background: var(--surface); }
+.split-lib .content { padding: 14px 20px; overflow: auto; flex: 1; min-height: 0; }
+.split-divider { flex: 0 0 6px; cursor: col-resize; background: var(--border); position: relative; touch-action: none; }
+.split-divider:hover, body.resizing .split-divider { background: var(--accent); }
+body.resizing { cursor: col-resize; user-select: none; }
+/* A thin accent line marks the pane that arrow keys and verse shortcuts act on. */
+.split-pane { position: relative; }
+.panes.is-split .main-pane.active::before, .split-pane.active::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--accent); z-index: 6; pointer-events: none;
+}
+@media (max-width: 1100px) { .split-label { display: none; } }
+/* Narrow windows: stack the panes top and bottom instead of side by side. */
+@media (max-width: 900px) {
+  .panes.is-split { flex-direction: column; }
+  .panes.is-split .main-pane { flex: 1 1 50% !important; min-height: 0; }
+  .split-pane { flex: 1 1 50%; border-top: 1px solid var(--border); }
+  .split-divider { display: none; }
+}
