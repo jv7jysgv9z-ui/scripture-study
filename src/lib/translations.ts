@@ -1,8 +1,10 @@
 // Pluggable translation layer.
-//  - bundled: public-domain texts shipped with the app (KJV, ASV, BSB)
+//  - bundled: free texts shipped with the app (KJV, ASV, BSB, plus the extra free translations listed in
+//             data/translations/catalog.json, stored gzipped)
 //  - esv:     Crossway's official ESV API, using the user's own free API key
 //  - imported: modules the user imports from a file they are licensed to use (e.g. NKJV, NIV)
 import { BOOKS, loadJSON, parseRef, refKey } from './data';
+import { loadGz } from './library';
 import { idbDel, idbGet, idbKeys, idbSet, loadSetting, saveSetting } from './store';
 
 export type Kind = 'bundled' | 'esv' | 'imported' | 'locked';
@@ -16,7 +18,26 @@ export interface TranslationInfo {
   notice?: string;
   /** For locked entries: how to unlock. */
   unlockHint?: string;
+  /** Picker group, e.g. 'Modern English'. */
+  group?: string;
+  /** 'full' (66 books), 'ot', 'nt' or 'partial'. */
+  coverage?: 'full' | 'ot' | 'nt' | 'partial';
+  /** Stored as translations/<id>.json.gz */
+  gz?: boolean;
 }
+
+export const GROUP_LABELS: Record<string, string> = {
+  core: 'Built in',
+  modern: 'Modern English',
+  literal: 'Literal',
+  classic: 'Classic & historic',
+  ot: 'Old Testament only',
+  nt: 'New Testament only',
+  partial: 'Partial / unfinished',
+  esv: 'Online',
+  imported: 'Imported',
+  locked: 'Needs a licence',
+};
 export interface SearchHit {
   key: number;
   text: string;
@@ -33,11 +54,27 @@ interface ModuleData {
   books: string[][][];
 }
 
-const BUNDLED: TranslationInfo[] = [
-  { id: 'kjv', abbrev: 'KJV', name: 'King James Version', license: 'Public domain', kind: 'bundled' },
-  { id: 'asv', abbrev: 'ASV', name: 'American Standard Version (1901)', license: 'Public domain', kind: 'bundled' },
-  { id: 'bsb', abbrev: 'BSB', name: 'Berean Standard Bible', license: 'Public domain (CC0)', kind: 'bundled' },
+const CORE: TranslationInfo[] = [
+  { id: 'kjv', abbrev: 'KJV', name: 'King James Version', license: 'Public domain', kind: 'bundled', group: 'core', coverage: 'full' },
+  { id: 'asv', abbrev: 'ASV', name: 'American Standard Version (1901)', license: 'Public domain', kind: 'bundled', group: 'core', coverage: 'full' },
+  { id: 'bsb', abbrev: 'BSB', name: 'Berean Standard Bible', license: 'Public domain (CC0)', kind: 'bundled', group: 'core', coverage: 'full' },
 ];
+let BUNDLED: TranslationInfo[] = CORE;
+
+interface CatalogEntry { id: string; abbrev: string; name: string; license: string; notice?: string; group: string; coverage: TranslationInfo['coverage'] }
+/** Loads the list of extra free translations. Safe to call more than once. */
+export async function initCatalog() {
+  try {
+    const extra = await loadJSON<CatalogEntry[]>('translations/catalog.json');
+    BUNDLED = [...CORE, ...extra.map((t): TranslationInfo => ({ ...t, kind: 'bundled', gz: true }))];
+  } catch {
+    BUNDLED = CORE;
+  }
+  return BUNDLED;
+}
+
+const COVERAGE_NOTE: Record<string, string> = { ot: 'Old Testament only', nt: 'New Testament only', partial: 'Some books only' };
+export const coverageNote = (t?: TranslationInfo) => (t?.coverage ? COVERAGE_NOTE[t.coverage] : undefined);
 
 const ESV_INFO: TranslationInfo = {
   id: 'esv',
@@ -93,7 +130,7 @@ function fullText(id: string): Promise<string[][][]> {
   let p = modCache.get(id);
   if (!p) {
     const info = getInfo(id);
-    if (info?.kind === 'bundled') p = loadJSON<ModuleData>(`translations/${id}.json`).then((m) => m.books);
+    if (info?.kind === 'bundled') p = (info.gz ? loadGz<ModuleData>(`translations/${id}.json.gz`) : loadJSON<ModuleData>(`translations/${id}.json`)).then((m) => m.books);
     else if (info?.kind === 'imported') p = idbGet<ModuleData>('mod:' + id).then((m) => { if (!m) throw new Error('Module missing'); return m.books; });
     else throw new Error(`${info?.abbrev ?? id} is not available offline`);
     p.catch(() => modCache.delete(id));
@@ -159,7 +196,25 @@ export async function getChapter(id: string, b: number, c: number): Promise<stri
   if (!info || info.kind === 'locked') throw new Error(info?.unlockHint ?? 'Unknown translation');
   if (info.kind === 'esv') return esvChapter(b, c);
   const books = await fullText(id);
-  return books[b]?.[c - 1] ?? [];
+  if (!books[b]?.length) throw new MissingBookError(info, b);
+  return books[b][c - 1] ?? [];
+}
+
+/** Thrown when a translation doesn't include a book (e.g. an Old-Testament-only text asked for Matthew). */
+export class MissingBookError extends Error {
+  constructor(info: TranslationInfo, b: number) {
+    const note = coverageNote(info);
+    super(`${info.abbrev} doesn't include ${BOOKS[b]?.name ?? 'this book'}${note ? ` (${note})` : ''}.`);
+    this.name = 'MissingBookError';
+  }
+}
+
+/** Book indexes a translation has text for (all 66 for full Bibles). */
+export async function availableBooks(id: string): Promise<number[]> {
+  const info = getInfo(id);
+  if (!info || info.kind !== 'bundled' || info.coverage === 'full' || !info.coverage) return BOOKS.map((_, i) => i);
+  const books = await fullText(id);
+  return books.map((bk, i) => (bk?.length ? i : -1)).filter((i) => i >= 0);
 }
 
 export async function getVerse(id: string, key: number): Promise<string> {
@@ -310,6 +365,11 @@ export async function deleteModule(id: string) {
 
 declare global {
   interface Window {
-    desktop?: { isDesktop: boolean; esv: (endpoint: string, params: object, key: string) => Promise<any> };
+    desktop?: {
+      isDesktop: boolean;
+      esv: (endpoint: string, params: object, key: string) => Promise<any>;
+      version?: () => Promise<string>;
+      updates?: import('./updates').DesktopUpdates;
+    };
   }
 }

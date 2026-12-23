@@ -2,7 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
 import { initBooks } from './lib/data';
-import { refreshImported } from './lib/translations';
+import { initCatalog, refreshImported } from './lib/translations';
 import { applyTheme } from './themes';
 import { loadSetting } from './lib/store';
 import { initUserData } from './lib/userdata';
@@ -12,6 +12,6 @@ import './styles.css';
 applyTheme(loadSetting<{ theme?: string }>('prefs', {}).theme ?? 'dark');
 registerServiceWorker();
 const root = createRoot(document.getElementById('root')!);
-Promise.all([initBooks(), refreshImported().catch(() => []), initUserData()])
+Promise.all([initBooks(), initCatalog(), refreshImported().catch(() => []), initUserData()])
   .then(() => root.render(<StrictMode><App /></StrictMode>))
   .catch((e) => root.render(<div style={{ padding: 40 }}>Failed to start: {String(e)}</div>));

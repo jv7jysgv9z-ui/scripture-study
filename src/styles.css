@@ -394,18 +394,55 @@ kbd { font-family: var(--sans); font-size: 11px; border: 1px solid var(--border)
 .hw-list { display: flex; flex-direction: column; }
 .hw-list .xref { background: none; text-align: left; display: block; }
 
+/* ---------- Split screen ---------- */
+.panes { flex: 1; min-width: 0; display: flex; min-height: 0; }
+.panes.is-split .main-pane { min-width: 0; }
+.split-pane { flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 0; }
+.split-bar { display: flex; align-items: center; gap: 6px; padding: 6px 10px; background: var(--surface); border-bottom: 1px solid var(--border); overflow-x: auto; }
+.split-bar > * { flex-shrink: 0; }
+.split-bar select.input { max-width: 170px; text-overflow: ellipsis; }
+.split-body { flex: 1; min-height: 0; display: flex; position: relative; container-type: inline-size; }
+.split-body .page { padding: 28px 28px 110px; }
+.split-lib { flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 0; background: var(--surface); }
+.split-lib .content { padding: 14px 20px; overflow: auto; flex: 1; min-height: 0; }
+.split-divider { flex: 0 0 6px; cursor: col-resize; background: var(--border); position: relative; touch-action: none; }
+.split-divider:hover, body.resizing .split-divider { background: var(--accent); }
+body.resizing { cursor: col-resize; user-select: none; }
+/* A thin accent line marks the pane that arrow keys and verse shortcuts act on. */
+.split-pane { position: relative; }
+.panes.is-split .main-pane.active::before, .split-pane.active::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--accent); z-index: 6; pointer-events: none;
+}
+@media (max-width: 1100px) { .split-label { display: none; } }
+/* Narrow windows: stack the panes top and bottom instead of side by side. */
+@media (max-width: 900px) {
+  .panes.is-split { flex-direction: column; }
+  .panes.is-split .main-pane { flex: 1 1 50% !important; min-height: 0; }
+  .split-pane { flex: 1 1 50%; border-top: 1px solid var(--border); }
+  .split-divider { display: none; }
+}
+
+/* Update notice (desktop app) */
+.update-banner {
+  position: fixed; right: 18px; bottom: 18px; z-index: 200; max-width: 420px;
+  display: flex; align-items: center; gap: 10px; padding: 12px 14px;
+  background: var(--surface); color: var(--text); border: 1px solid var(--accent); border-radius: var(--radius);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, .28); line-height: 1.4;
+}
+.update-banner .muted { font-size: 12px; }
+
 /* ---------- Web app: install hint, update banner ---------- */
 .install-hint {
   width: min(1040px, 100%); margin: -12px 0 28px; display: flex; align-items: center; gap: 12px; line-height: 1.5;
   background: var(--surface); border: 1px solid var(--accent); border-radius: 12px; padding: 12px 14px;
 }
 .share-glyph { display: inline-block; border: 1px solid currentColor; border-radius: 4px; padding: 0 3px; font-size: .85em; }
-.update-banner {
-  position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 60;
+.update-banner.web-update {
+  right: auto; max-width: calc(100vw - 24px); position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 60;
   display: flex; align-items: center; gap: 12px; padding: 10px 14px; max-width: calc(100vw - 24px);
   background: var(--surface); border: 1px solid var(--accent); border-radius: 12px; box-shadow: 0 8px 28px rgba(0,0,0,.3);
 }
-.phone ~ .update-banner { bottom: calc(76px + env(safe-area-inset-bottom)); }
+.phone ~ .update-banner.web-update { bottom: calc(76px + env(safe-area-inset-bottom)); }
 
 /* ---------- Phone layout (≤ 760 px wide; App renders .app.phone) ---------- */
 body { overscroll-behavior: none; }
@@ -543,3 +580,19 @@ body { overscroll-behavior: none; }
 .phone .ol-tools { opacity: 1; flex-wrap: wrap; max-width: 64px; }
 .phone .library .lib-bar { flex-wrap: wrap; }
 .phone .ws-stats span { font-size: 9.5px; letter-spacing: .4px; }
+
+/* ---------- Tablet widths (iPad portrait, narrow windows): desktop layout, slimmer ---------- */
+.side-stack { width: min(420px, 46vw); }
+.side-stack .sheet-tabs { padding: 8px 12px; }
+.side-stack > .side { width: 100% !important; min-width: 0; flex: 1; border: 0; }
+@media (max-width: 1100px) {
+  .topbar .nav-input, .topbar .theme-select { display: none; }
+  .topbar select.input { max-width: 130px; }
+  .notebook { width: min(390px, 44vw); min-width: 0; }
+  .notebook.wide { width: min(600px, 60vw); }
+}
+/* Two toolbar rows rather than a sideways-scrolling one. */
+@media (max-width: 900px) and (min-width: 761px) {
+  .topbar { flex-wrap: wrap; overflow: visible; row-gap: 6px; }
+  .topbar .grow { flex-basis: 0; }
+}

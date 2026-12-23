@@ -1,17 +1,29 @@
 import { useEffect, useState } from 'react';
 import { BOOKS, parseRef } from '../lib/data';
-import { listTranslations } from '../lib/translations';
+import { GROUP_LABELS, coverageNote, listTranslations, type TranslationInfo } from '../lib/translations';
 import { THEMES } from '../themes';
 import { useApp, type Layout } from '../state';
 import { setNotebook, useNotebook } from '../lib/userdata';
+import { TABLET_QUERY, useMedia } from '../lib/hooks';
 
 export function TranslationSelect({ value, onChange, title, short }: { value: string; onChange: (id: string) => void; title?: string; short?: boolean }) {
   const { translationsVersion } = useApp();
   void translationsVersion;
+  const groups = new Map<string, TranslationInfo[]>();
+  for (const t of listTranslations()) {
+    const g = t.kind === 'bundled' ? t.group ?? 'core' : t.kind === 'esv' ? 'esv' : t.kind;
+    if (!groups.has(g)) groups.set(g, []);
+    groups.get(g)!.push(t);
+  }
   return (
     <select className="input" value={value} onChange={(e) => onChange(e.target.value)} title={title ?? 'Translation'}>
-      {listTranslations().map((t) => (
-        <option key={t.id} value={t.id}>{t.abbrev}{t.kind === 'locked' ? ' 🔒' : ''}{short ? '' : ` — ${t.name}`}</option>
+      {[...groups].map(([g, list]) => (
+        <optgroup key={g} label={GROUP_LABELS[g] ?? g}>
+          {list.map((t) => {
+            const note = t.group === 'partial' ? coverageNote(t) : undefined;
+            return <option key={t.id} value={t.id}>{t.abbrev}{t.kind === 'locked' ? ' 🔒' : ''}{short ? '' : ` — ${t.name}${note ? ` (${note.toLowerCase()})` : ''}`}</option>;
+          })}
+        </optgroup>
       ))}
     </select>
   );
@@ -23,6 +35,7 @@ export function TopBar({ onHome, phone }: { onHome: () => void; phone?: boolean 
   const notebook = useNotebook();
   useEffect(() => setNav(''), [pos.b, pos.c]);
   const book = BOOKS[pos.b];
+  const tablet = useMedia(TABLET_QUERY);
 
   if (phone) {
     // Phone: just the passage, translation and search. Layouts and tools live in the bottom tab bar.
@@ -62,7 +75,7 @@ export function TopBar({ onHome, phone }: { onHome: () => void; phone?: boolean 
       >
         <input className="input nav-input" value={nav} onChange={(e) => setNav(e.target.value)} placeholder="Go to John 3:16 or search…" />
       </form>
-      {prefs.layout !== 'parallel' && <TranslationSelect value={prefs.tid} onChange={(tid) => setPrefs({ tid })} />}
+      {prefs.layout !== 'parallel' && <TranslationSelect value={prefs.tid} onChange={(tid) => setPrefs({ tid })} short={tablet} />}
       <span className="grow" />
       <div className="seg" title="Layout (1, 2, 3, 4)">
         {([['reader', 'Reader'], ['study', 'Deep Study'], ['parallel', 'Parallel'], ['web', 'Scripture Web']] as [Layout, string][]).map(([id, label]) => (
@@ -74,6 +87,7 @@ export function TopBar({ onHome, phone }: { onHome: () => void; phone?: boolean 
       {prefs.layout === 'reader' && (
         <button className={`btn ${prefs.readerXrefs ? 'active' : ''}`} onClick={() => setPrefs({ readerXrefs: !prefs.readerXrefs })} title="Show cross references">⇄<span className="tb-label"> Refs</span></button>
       )}
+      <button className={`btn ${prefs.split ? 'active' : ''}`} onClick={() => setPrefs({ split: !prefs.split })} title="Split screen: a second pane with its own passage, translation or tool (S)">◫<span className="tb-label"> Split</span></button>
       <button className={`btn ${notebook.open ? 'active' : ''}`} onClick={() => { if (!notebook.open) setPrefs({ library: '' }); setNotebook({ open: !notebook.open }); }} title="Notes, highlights, bookmarks and outlines">✎<span className="tb-label"> Notebook</span></button>
       <button className={`btn ${prefs.library && !notebook.open ? 'active' : ''}`} onClick={() => { const on = !!prefs.library && !notebook.open; if (!on) setNotebook({ open: false }); setPrefs({ library: on ? '' : (prefs.library || 'commentary') }); }} title="Commentaries (C) and Bible dictionaries (D)">❡<span className="tb-label"> Library</span></button>
       <button className="btn" onClick={() => openSearch()} title="Search (Ctrl+K)">⌕<span className="tb-label"> Search</span></button>

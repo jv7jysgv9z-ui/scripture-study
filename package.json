@@ -1,7 +1,7 @@
 {
   "name": "scripture-study",
   "productName": "Scripture Study",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Desktop Bible study app with Reader, Deep Study and Parallel layouts, Strong's interlinear, cross references and themes",
   "main": "electron/main.cjs",
   "private": true,
@@ -37,28 +37,41 @@
       "target": [
         "dmg"
       ],
-      "category": "public.app-category.reference"
+      "category": "public.app-category.reference",
+      "artifactName": "Scripture-Study-${version}.${ext}"
     },
     "linux": {
       "target": [
         "AppImage"
       ],
-      "category": "Education"
+      "category": "Education",
+      "artifactName": "Scripture-Study-${version}.${ext}"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "jv7jysgv9z-ui",
+        "repo": "scripture-study"
+      }
+    ],
+    "nsis": {
+      "artifactName": "Scripture-Study-Setup-${version}.${ext}"
     }
   },
   "devDependencies": {
-    "@types/react": "^19.3.3",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "concurrently": "^10.1.0",
     "cross-env": "^10.1.0",
-    "electron": "^45.7.0",
+    "electron": "^45.8.2",
     "electron-builder": "^26.18.0",
-    "typescript": "^7.0.2",
-    "vite": "^8.4.2",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4",
     "wait-on": "^9.5.1"
   },
   "dependencies": {
+    "electron-updater": "^6.8.11",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

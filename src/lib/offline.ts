@@ -41,6 +41,7 @@ interface Manifest { version: string; core: string[]; files: Record<string, [str
 export interface OfflineGroup { id: string; name: string; blurb: string; files: string[]; bytes: number; cached: number; cachedBytes: number }
 
 const GROUPS: { id: string; name: string; blurb: string; test: (f: string) => boolean }[] = [
+  { id: 'translations', name: 'More translations', blurb: 'The 38 other free translations (WEB, YLT, Darby, Geneva and more). Each is also saved when you first open it', test: (f) => f.startsWith('translations/') },
   { id: 'interlinear', name: 'Hebrew & Greek interlinear', blurb: 'Deep Study words and Strong’s numbers for every verse', test: (f) => f.startsWith('interlinear/') },
   { id: 'wordstudy', name: 'Word studies', blurb: 'Full reports for every Hebrew and Greek word', test: (f) => f.startsWith('wordstudy/') },
   { id: 'web', name: 'Scripture Web', blurb: 'All 300,563 cross-reference links for the Explorer and Timeline', test: (f) => f === 'xref-graph.bin' },

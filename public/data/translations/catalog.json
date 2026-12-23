@@ -1,0 +1,356 @@
+[
+ {
+  "id": "web",
+  "abbrev": "WEB",
+  "name": "World English Bible",
+  "license": "Public domain",
+  "group": "modern",
+  "coverage": "full",
+  "books": 66
+ },
+ {
+  "id": "webbe",
+  "abbrev": "WEBBE",
+  "name": "World English Bible, British Edition",
+  "license": "Public domain",
+  "group": "modern",
+  "coverage": "full",
+  "books": 66
+ },
+ {
+  "id": "wmb",
+  "abbrev": "WMB",
+  "name": "World Messianic Bible",
+  "license": "Public domain",
+  "group": "modern",
+  "coverage": "full",
+  "books": 66
+ },
+ {
+  "id": "msb",
+  "abbrev": "MSB",
+  "name": "Majority Standard Bible",
+  "license": "Public domain (CC0)",
+  "group": "modern",
+  "coverage": "full",
+  "books": 66
+ },
+ {
+  "id": "fbv",
+  "abbrev": "FBV",
+  "name": "Free Bible Version",
+  "license": "Licensed CC BY-SA 4.0 by Dr. Jonathan Gallagher. Changed versions must keep the same license.",
+  "notice": "Free Bible Version © 2018 Dr. Jonathan Gallagher. CC BY-SA 4.0.",
+  "group": "modern",
+  "coverage": "full",
+  "books": 66
+ },
+ {
+  "id": "t4t",
+  "abbrev": "T4T",
+  "name": "Translation for Translators",
+  "license": "Licensed CC BY-SA 4.0 by Ellis W. Deibler, Jr.. Changed versions must keep the same license.",
+  "notice": "Translation for Translators © 2008–2017 Ellis W. Deibler, Jr. CC BY-SA 4.0. {Braces} and <alternatives/> are part of the translation.",
+  "group": "modern",
+  "coverage": "full",
+  "books": 66
+ },
+ {
+  "id": "lsv",
+  "abbrev": "LSV",
+  "name": "Literal Standard Version",
+  "license": "Licensed CC BY-SA 4.0 by Covenant Press. Changed versions must keep the same license.",
+  "notice": "Literal Standard Version © 2020 Covenant Press. CC BY-SA 4.0.",
+  "group": "literal",
+  "coverage": "full",
+  "books": 66
+ },
+ {
+  "id": "ulb",
+  "abbrev": "ULB",
+  "name": "Unlocked Literal Bible",
+  "license": "Licensed CC BY-SA 4.0 by Door43 World Missions Community. Changed versions must keep the same license.",
+  "notice": "Unlocked Literal Bible © 2017 Door43 World Missions Community. CC BY-SA 4.0.",
+  "group": "literal",
+  "coverage": "full",
+  "books": 66
+ },
+ {
+  "id": "rv",
+  "abbrev": "RV",
+  "name": "Revised Version (1885)",
+  "license": "Public domain",
+  "group": "classic",
+  "coverage": "full",
+  "books": 66
+ },
+ {
+  "id": "asvbt",
+  "abbrev": "ASVBT",
+  "name": "ASV Byzantine Text",
+  "license": "Public domain",
+  "group": "classic",
+  "coverage": "full",
+  "books": 66
+ },
+ {
+  "id": "dra",
+  "abbrev": "DRA",
+  "name": "Douay-Rheims (1899)",
+  "license": "Public domain",
+  "notice": "Psalms and Daniel renumbered to match the KJV. Deuterocanonical books and the Greek additions to Esther and Daniel are not included.",
+  "group": "classic",
+  "coverage": "full",
+  "books": 66
+ },
+ {
+  "id": "ojb",
+  "abbrev": "OJB",
+  "name": "Orthodox Jewish Bible",
+  "license": "Licensed CC BY 4.0 by Artists for Israel International",
+  "notice": "The Orthodox Jewish Bible © 2002–2011, 2021, 2024 Artists for Israel International. CC BY 4.0.",
+  "group": "modern",
+  "coverage": "full",
+  "books": 66
+ },
+ {
+  "id": "jps",
+  "abbrev": "JPS",
+  "name": "JPS Tanakh (1917)",
+  "license": "Public domain",
+  "group": "ot",
+  "coverage": "ot",
+  "books": 39
+ },
+ {
+  "id": "met",
+  "abbrev": "MET",
+  "name": "Masoretic English Tanakh",
+  "license": "Public domain",
+  "group": "ot",
+  "coverage": "ot",
+  "books": 39
+ },
+ {
+  "id": "leeser",
+  "abbrev": "Leeser",
+  "name": "Leeser Tanakh (1853)",
+  "license": "Public domain",
+  "group": "ot",
+  "coverage": "ot",
+  "books": 39
+ },
+ {
+  "id": "brenton",
+  "abbrev": "Brenton",
+  "name": "Brenton Septuagint (1851)",
+  "license": "Public domain",
+  "notice": "Translated from the Greek Septuagint and renumbered to match the KJV. The Greek additions to Esther are shown inside Esther; other additions and the deuterocanonical books are not included.",
+  "group": "ot",
+  "coverage": "ot",
+  "books": 39
+ },
+ {
+  "id": "tcent",
+  "abbrev": "TCENT",
+  "name": "Text-Critical English New Testament",
+  "license": "Licensed CC BY 4.0 by Robert Adam Boyd",
+  "notice": "Text-Critical English New Testament © 2022 Robert Adam Boyd. CC BY 4.0.",
+  "group": "nt",
+  "coverage": "nt",
+  "books": 27
+ },
+ {
+  "id": "tyndale",
+  "abbrev": "Tyndale",
+  "name": "Tyndale New Testament (1526/1534)",
+  "license": "Public domain",
+  "group": "nt",
+  "coverage": "nt",
+  "books": 27
+ },
+ {
+  "id": "f35",
+  "abbrev": "F35",
+  "name": "Family 35 New Testament",
+  "license": "Licensed CC BY-SA 4.0 by Wilbur N. Pickering. Changed versions must keep the same license.",
+  "notice": "The New Testament (Family 35) © 2016 Wilbur N. Pickering. CC BY-SA 4.0.",
+  "group": "nt",
+  "coverage": "nt",
+  "books": 27
+ },
+ {
+  "id": "noyes",
+  "abbrev": "Noyes",
+  "name": "Noyes Bible (1869)",
+  "license": "Public domain",
+  "group": "partial",
+  "coverage": "partial",
+  "books": 49
+ },
+ {
+  "id": "oeb",
+  "abbrev": "OEB",
+  "name": "Open English Bible (unfinished)",
+  "license": "Public domain (CC0)",
+  "group": "partial",
+  "coverage": "partial",
+  "books": 44
+ },
+ {
+  "id": "ourb",
+  "abbrev": "OURB",
+  "name": "One Unity Resource Bible (portions)",
+  "license": "Licensed CC BY-SA 4.0 by Thomas Robinson. Changed versions must keep the same license.",
+  "notice": "One Unity Resource Bible © 2016, 2019 Thomas Robinson. CC BY-SA 4.0.",
+  "group": "partial",
+  "coverage": "partial",
+  "books": 12
+ },
+ {
+  "id": "pev",
+  "abbrev": "PEV",
+  "name": "Plain English Version (portions)",
+  "license": "Licensed CC BY-SA 4.0 by Wycliffe Bible Translators Australia. Changed versions must keep the same license.",
+  "notice": "Plain English Version © Wycliffe Bible Translators Australia. CC BY-SA 4.0.",
+  "group": "partial",
+  "coverage": "partial",
+  "books": 30
+ },
+ {
+  "id": "wycliffe",
+  "abbrev": "Wycliffe",
+  "name": "Wycliffe Bible (c. 1395, portions)",
+  "license": "Public domain",
+  "group": "partial",
+  "coverage": "partial",
+  "books": 9
+ },
+ {
+  "id": "nheb",
+  "abbrev": "NHEB",
+  "name": "New Heart English Bible",
+  "license": "Public domain",
+  "group": "modern",
+  "coverage": "full",
+  "books": 66
+ },
+ {
+  "id": "leb",
+  "abbrev": "LEB",
+  "name": "Lexham English Bible",
+  "license": "Free to share; may not be sold on its own (Lexham Press)",
+  "notice": "Scripture quotations are from the Lexham English Bible. Copyright 2012 Logos Bible Software. Lexham is a registered trademark of Logos Bible Software.",
+  "group": "modern",
+  "coverage": "full",
+  "books": 66
+ },
+ {
+  "id": "bbe",
+  "abbrev": "BBE",
+  "name": "Bible in Basic English",
+  "license": "Public domain in the US",
+  "group": "modern",
+  "coverage": "full",
+  "books": 66
+ },
+ {
+  "id": "acv",
+  "abbrev": "ACV",
+  "name": "A Conservative Version",
+  "license": "Public domain",
+  "group": "literal",
+  "coverage": "full",
+  "books": 66
+ },
+ {
+  "id": "ylt",
+  "abbrev": "YLT",
+  "name": "Young's Literal Translation (1898)",
+  "license": "Public domain",
+  "group": "literal",
+  "coverage": "full",
+  "books": 66
+ },
+ {
+  "id": "rotherham",
+  "abbrev": "Rotherham",
+  "name": "Rotherham Emphasized Bible (1902)",
+  "license": "Public domain",
+  "group": "literal",
+  "coverage": "full",
+  "books": 66
+ },
+ {
+  "id": "darby",
+  "abbrev": "Darby",
+  "name": "Darby Translation (1890)",
+  "license": "Public domain",
+  "group": "classic",
+  "coverage": "full",
+  "books": 66
+ },
+ {
+  "id": "geneva",
+  "abbrev": "Geneva",
+  "name": "Geneva Bible (1599)",
+  "license": "Public domain",
+  "group": "classic",
+  "coverage": "full",
+  "books": 66
+ },
+ {
+  "id": "webster",
+  "abbrev": "Webster",
+  "name": "Webster Bible (1833)",
+  "license": "Public domain",
+  "group": "classic",
+  "coverage": "full",
+  "books": 66
+ },
+ {
+  "id": "rwebster",
+  "abbrev": "RWebster",
+  "name": "Revised Webster (1833)",
+  "license": "Public domain",
+  "group": "classic",
+  "coverage": "full",
+  "books": 66
+ },
+ {
+  "id": "akjv",
+  "abbrev": "AKJV",
+  "name": "American King James Version",
+  "license": "Public domain",
+  "group": "classic",
+  "coverage": "full",
+  "books": 66
+ },
+ {
+  "id": "ukjv",
+  "abbrev": "UKJV",
+  "name": "Updated King James Version",
+  "license": "Public domain",
+  "group": "classic",
+  "coverage": "full",
+  "books": 66
+ },
+ {
+  "id": "anderson",
+  "abbrev": "Anderson",
+  "name": "Anderson New Testament (1864)",
+  "license": "Public domain",
+  "group": "nt",
+  "coverage": "nt",
+  "books": 27
+ },
+ {
+  "id": "twentieth",
+  "abbrev": "TCNT",
+  "name": "Twentieth Century New Testament (1904)",
+  "license": "Public domain",
+  "group": "nt",
+  "coverage": "nt",
+  "books": 27
+ }
+]

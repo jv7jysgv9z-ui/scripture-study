@@ -8,7 +8,7 @@ import { join, relative, sep } from 'node:path';
 const CORE_DATA = [
   'books.json', 'verse-counts.json', 'xrefs.json', 'lexicon.json',
   'translations/bsb.json', 'translations/kjv.json', 'translations/asv.json',
-  'commentaries/index.json', 'dictionaries/index.json', 'wordstudy/meta.json',
+  'translations/catalog.json', 'commentaries/index.json', 'dictionaries/index.json', 'wordstudy/meta.json',
 ];
 
 function walk(dir: string): string[] {

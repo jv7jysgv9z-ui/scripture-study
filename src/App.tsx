@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BOOKS } from './lib/data';
 import { loadSetting, saveSetting } from './lib/store';
 import { getInfo } from './lib/translations';
@@ -20,16 +20,23 @@ import { WordStudy } from './components/WordStudy';
 import { LibraryPanel } from './components/LibraryPanel';
 import { PhoneNav } from './components/PhoneNav';
 import { UpdateBanner } from './components/UpdateBanner';
-import { PHONE_QUERY, useMedia } from './lib/hooks';
+import { WebUpdateBanner } from './components/WebUpdateBanner';
+import { PHONE_QUERY, TABLET_QUERY, useMedia } from './lib/hooks';
+import { SplitDivider, SplitPane } from './components/SplitPane';
 
 const DEFAULT_PREFS: Prefs = {
   theme: 'dark', layout: 'reader', tid: 'bsb', parallel: ['kjv', 'asv', 'bsb'],
   fontSize: 19, sans: false, lines: false, readerXrefs: false, library: '', commentary: 'mhc',
+  split: false, splitView: 'reader', splitTid: 'kjv', splitLinked: true, splitRatio: 0.5, splitCommentary: 'mhc', splitParallel: ['kjv', 'bsb'],
 };
 
 export default function App() {
   const [prefs, setPrefsState] = useState<Prefs>(() => ({ ...DEFAULT_PREFS, ...loadSetting<Partial<Prefs>>('prefs', {}) }));
   const [pos, setPos] = useState<Pos>(() => loadSetting<Pos>('pos', { b: 42, c: 1 }));
+  const [pos2, setPos2] = useState<Pos>(() => loadSetting<Pos>('pos2', { b: 18, c: 1 }));
+  // Which split-screen pane the user last clicked; arrow keys and verse shortcuts act on it.
+  const [activePane, setActivePane] = useState<'main' | 'split'>('main');
+  const panes = useRef<HTMLDivElement>(null);
   const [screen, setScreen] = useState<'launcher' | 'app'>('launcher');
   const [sel, setSel] = useState<number | null>(null);
   const [flash, setFlash] = useState<number | null>(null);
@@ -40,17 +47,21 @@ export default function App() {
   const [wordStack, setWordStack] = useState<string[]>([]);
   const [dictQuery, setDictQuery] = useState({ q: '', n: 0 });
   const phone = useMedia(PHONE_QUERY);
+  const tablet = useMedia(TABLET_QUERY);
   const [studyTab, setStudyTab] = useState<'words' | 'refs'>('words');
   const [sheetMax, setSheetMax] = useState(false);
 
   // Fall back if a saved translation is no longer available (e.g. module removed).
   useEffect(() => {
     if (!getInfo(prefs.tid)) setPrefsState((p) => ({ ...p, tid: 'bsb' }));
-  }, [tv, prefs.tid]);
+    if (!getInfo(prefs.splitTid)) setPrefsState((p) => ({ ...p, splitTid: 'bsb' }));
+  }, [tv, prefs.tid, prefs.splitTid]);
 
   const setPrefs = useCallback((p: Partial<Prefs>) => setPrefsState((old) => ({ ...old, ...p })), []);
   useEffect(() => { saveSetting('prefs', prefs); applyTheme(prefs.theme); document.documentElement.style.setProperty('--reading-size', prefs.fontSize + 'px'); }, [prefs]);
   useEffect(() => saveSetting('pos', pos), [pos]);
+  useEffect(() => saveSetting('pos2', pos2), [pos2]);
+  useEffect(() => { if (!prefs.split) setActivePane('main'); }, [prefs.split]);
 
   const go = useCallback((b: number, c: number, v?: number) => {
     setPos({ b, c: Math.min(Math.max(c, 1), BOOKS[b].chapters) });
@@ -61,8 +72,12 @@ export default function App() {
   const openWordStudy = useCallback((id: string) => setWordStack((st) => (st[st.length - 1] === id ? st : [...st, id])), []);
   const openDictionary = useCallback((q: string) => {
     setDictQuery((d) => ({ q, n: d.n + 1 }));
-    setNotebook({ open: false });
-    setPrefsState((p) => ({ ...p, library: 'dictionary' }));
+    // If the split pane already shows the dictionary, look the word up there instead of opening the side panel.
+    setPrefsState((p) => {
+      if (p.split && p.splitView === 'dictionary') return p;
+      setNotebook({ open: false });
+      return { ...p, library: 'dictionary' };
+    });
   }, []);
 
   const ctx: Ctx = useMemo(() => ({
@@ -74,7 +89,8 @@ export default function App() {
     translationsVersion: tv,
     openDictionary,
     dictQuery,
-  }), [prefs, setPrefs, pos, sel, flash, go, openSearch, openWordStudy, tv, openDictionary, dictQuery]);
+    keysActive: !prefs.split || prefs.splitLinked || activePane === 'main',
+  }), [prefs, setPrefs, pos, sel, flash, go, openSearch, openWordStudy, tv, openDictionary, dictQuery, activePane]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -84,14 +100,21 @@ export default function App() {
       if (e.key === 'Escape') { if (settingsOpen) setSettingsOpen(false); else if (wordStack.length) setWordStack([]); else if (search.open) setSearch((s) => ({ ...s, open: false })); else setSel(null); return; }
       if (typing || settingsOpen || wordStack.length || e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === '/') { e.preventDefault(); openSearch(); }
-      else if (e.key === 'ArrowRight') { const bk = BOOKS[pos.b]; if (pos.c < bk.chapters) go(pos.b, pos.c + 1); else if (pos.b < 65) go(pos.b + 1, 1); }
-      else if (e.key === 'ArrowLeft') { if (pos.c > 1) go(pos.b, pos.c - 1); else if (pos.b > 0) go(pos.b - 1, BOOKS[pos.b - 1].chapters); }
+      else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        // In split screen with an unlinked pane, the arrows turn the page of whichever pane was clicked last.
+        const own = prefs.split && !prefs.splitLinked && activePane === 'split';
+        const p = own ? pos2 : pos;
+        const to = (b: number, c: number) => (own ? setPos2({ b, c }) : go(b, c));
+        if (e.key === 'ArrowRight') { if (p.c < BOOKS[p.b].chapters) to(p.b, p.c + 1); else if (p.b < 65) to(p.b + 1, 1); }
+        else if (p.c > 1) to(p.b, p.c - 1); else if (p.b > 0) to(p.b - 1, BOOKS[p.b - 1].chapters);
+      }
+      else if (e.key === 's') setPrefs({ split: !prefs.split });
       else if (e.key === 'c' || e.key === 'd') { const tab = e.key === 'c' ? 'commentary' : 'dictionary'; const next = prefs.library === tab ? '' : tab; if (next) setNotebook({ open: false }); setPrefs({ library: next }); }
       else if (['1', '2', '3', '4'].includes(e.key)) setPrefs({ layout: (['reader', 'study', 'parallel', 'web'] as Layout[])[Number(e.key) - 1] });
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [screen, pos, go, openSearch, settingsOpen, search.open, setPrefs, wordStack.length, prefs.library]);
+  }, [screen, pos, pos2, go, openSearch, settingsOpen, search.open, setPrefs, wordStack.length, prefs.library, prefs.split, prefs.splitLinked, activePane]);
 
   return (
     <AppCtx.Provider value={ctx}>
@@ -161,19 +184,44 @@ export default function App() {
           <TopBar onHome={() => setScreen('launcher')} />
           <div className="body">
             {search.open && <SearchPanel key={search.n} initial={search.q} onClose={() => setSearch((s) => ({ ...s, open: false }))} />}
-            <div className="main-pane">
-              {prefs.layout === 'web' ? (
-                <WebView />
-              ) : prefs.layout === 'parallel' ? (
-                <ParallelView />
-              ) : (
-                <div className="reader"><ChapterText tid={prefs.tid} /></div>
+            <div className={`panes ${prefs.split ? 'is-split' : ''}`} ref={panes}>
+              <div
+                className={`main-pane ${prefs.split && activePane === 'main' ? 'active' : ''}`}
+                style={prefs.split ? { flex: `0 0 calc(${prefs.splitRatio * 100}% - 3px)` } : undefined}
+                onMouseDownCapture={() => setActivePane('main')}
+                onFocusCapture={() => setActivePane('main')}
+              >
+                {prefs.layout === 'web' ? (
+                  <WebView />
+                ) : prefs.layout === 'parallel' ? (
+                  <ParallelView />
+                ) : (
+                  <div className="reader"><ChapterText tid={prefs.tid} /></div>
+                )}
+                {!(prefs.layout === 'web' && prefs.webTab === 'timeline') && <VerseActions />}
+              </div>
+              {prefs.split && (
+                <>
+                  <SplitDivider container={panes} />
+                  <SplitPane pos={pos2} setPos={setPos2} active={activePane === 'split'} onActivate={() => setActivePane('split')} />
+                </>
               )}
-              {!(prefs.layout === 'web' && prefs.webTab === 'timeline') && <VerseActions />}
             </div>
-            {prefs.layout === 'study' && <StudyPanel />}
+            {/* Tablet-width Deep Study (iPad portrait): interlinear and cross references share one column with tabs, and the notebook or library replaces it. */}
+            {prefs.layout === 'study' && tablet && !notebook.open && !prefs.library && (
+              <div className="side side-stack">
+                <div className="sheet-tabs">
+                  <div className="seg">
+                    <button className={studyTab === 'words' ? 'on' : ''} onClick={() => setStudyTab('words')}>Hebrew/Greek</button>
+                    <button className={studyTab === 'refs' ? 'on' : ''} onClick={() => setStudyTab('refs')}>Cross refs</button>
+                  </div>
+                </div>
+                {studyTab === 'words' ? <StudyPanel /> : <XrefPanel />}
+              </div>
+            )}
+            {prefs.layout === 'study' && !tablet && <StudyPanel />}
             {/* The notebook or the commentary/dictionary panel takes the cross-reference slot in Deep Study and Parallel so the text keeps room. */}
-            {(prefs.layout === 'reader' || (!notebook.open && !prefs.library)) && (prefs.layout === 'study' || (prefs.layout === 'reader' && prefs.readerXrefs) || (prefs.layout === 'parallel' && sel)) && (
+            {(prefs.layout === 'reader' || (!notebook.open && !prefs.library)) && ((prefs.layout === 'study' && !tablet) || (prefs.layout === 'reader' && prefs.readerXrefs) || (prefs.layout === 'parallel' && sel)) && (
               <XrefPanel onClose={prefs.layout === 'reader' ? () => setPrefs({ readerXrefs: false }) : prefs.layout === 'parallel' ? () => setSel(null) : undefined} />
             )}
             {notebook.open && <Notebook />}
@@ -192,6 +240,7 @@ export default function App() {
         )
       )}
       <UpdateBanner />
+      <WebUpdateBanner />
       {settingsOpen && <Settings onClose={() => setSettingsOpen(false)} onTranslationsChanged={() => setTv((n) => n + 1)} />}
     </AppCtx.Provider>
   );
