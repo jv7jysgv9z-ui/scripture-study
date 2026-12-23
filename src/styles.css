@@ -430,3 +430,169 @@ body.resizing { cursor: col-resize; user-select: none; }
   box-shadow: 0 8px 28px rgba(0, 0, 0, .28); line-height: 1.4;
 }
 .update-banner .muted { font-size: 12px; }
+
+/* ---------- Web app: install hint, update banner ---------- */
+.install-hint {
+  width: min(1040px, 100%); margin: -12px 0 28px; display: flex; align-items: center; gap: 12px; line-height: 1.5;
+  background: var(--surface); border: 1px solid var(--accent); border-radius: 12px; padding: 12px 14px;
+}
+.share-glyph { display: inline-block; border: 1px solid currentColor; border-radius: 4px; padding: 0 3px; font-size: .85em; }
+.update-banner.web-update {
+  right: auto; max-width: calc(100vw - 24px); position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 60;
+  display: flex; align-items: center; gap: 12px; padding: 10px 14px; max-width: calc(100vw - 24px);
+  background: var(--surface); border: 1px solid var(--accent); border-radius: 12px; box-shadow: 0 8px 28px rgba(0,0,0,.3);
+}
+.phone ~ .update-banner.web-update { bottom: calc(76px + env(safe-area-inset-bottom)); }
+
+/* ---------- Phone layout (≤ 760 px wide; App renders .app.phone) ---------- */
+body { overscroll-behavior: none; }
+@media (max-width: 760px) {
+  /* 16 px stops iOS Safari zooming the page when a field is focused. */
+  input, select, textarea, .input { font-size: 16px; }
+  .launcher { padding: calc(28px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom)); }
+  .launcher h1 { font-size: 34px; }
+  .launcher .tagline { margin-bottom: 22px; }
+  .launcher section { margin-bottom: 26px; }
+  .launcher .l-continue { order: 1; }
+  .launcher .l-layouts, .launcher .l-themes { order: 2; }
+  .install-hint { order: 1; margin: 0 0 22px; flex-wrap: wrap; }
+  .enter-hint { display: none; }
+  .cards { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .card { padding: 12px; gap: 6px; }
+  .card h3 { font-size: 16px; }
+  .card p { font-size: 12.5px; }
+  .preview { height: 64px; }
+  .theme-swatches { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .continue .btn { white-space: normal; text-align: left; }
+  .modal { width: 100vw; max-height: calc(100dvh - env(safe-area-inset-top)); border-radius: 14px 14px 0 0; align-self: flex-end; }
+  .modal-back { align-items: flex-end; }
+  .modal header { flex-wrap: wrap; gap: 8px; padding: 12px 14px; }
+  .modal header .seg { order: 3; width: 100%; margin: 0 !important; overflow-x: auto; }
+  .modal .content { padding: 14px 14px calc(18px + env(safe-area-inset-bottom)); }
+  .modal .row { flex-wrap: wrap; }
+  .modal input[type=range] { width: 100% !important; }
+}
+
+.app.phone { padding-top: env(safe-area-inset-top); background: var(--surface); }
+.phone .topbar { gap: 6px; padding: 6px 8px; overflow: visible; }
+.phone .topbar .input { padding: 7px 8px; }
+.phone .topbar .ch-select { width: 64px; }
+.phone .topbar select.input { max-width: 30vw; }
+.phone .topbar .book-select { max-width: 40vw; }
+.phone .icon-btn { font-size: 20px; padding: 4px 12px; }
+.phone .body { flex-direction: column; background: var(--bg); }
+.phone .main-pane { flex: 1 1 auto; min-height: 0; }
+.phone .page { padding: 18px 18px 96px; }
+.phone .chapter-title { font-size: 26px; }
+.phone .chapter-sub { margin-bottom: 14px; }
+.phone .verse:hover { background: none; }
+.phone .verse.sel { background: var(--highlight); }
+
+/* Bottom tab bar and its "More" menu */
+.tabbar {
+  display: flex; background: var(--surface); border-top: 1px solid var(--border);
+  padding: 0 4px env(safe-area-inset-bottom);
+}
+.tabbar button {
+  flex: 1; background: none; border: 0; padding: 7px 0 6px; display: flex; flex-direction: column; align-items: center; gap: 1px;
+  font-size: 11px; color: var(--muted); -webkit-tap-highlight-color: transparent; min-height: 52px;
+}
+.tabbar .ti { font-size: 20px; line-height: 24px; font-family: var(--serif); }
+.tabbar button.on { color: var(--accent); font-weight: 600; }
+.more-back { position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.35); display: flex; align-items: flex-end; justify-content: flex-end; padding: 0 8px calc(60px + env(safe-area-inset-bottom)); }
+.more-menu {
+  width: min(340px, 100%); background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden;
+  box-shadow: 0 10px 34px rgba(0,0,0,.35); display: flex; flex-direction: column;
+}
+.more-menu > button, .more-theme {
+  display: flex; align-items: center; gap: 10px; padding: 13px 16px; background: none; border: 0; border-bottom: 1px solid var(--border);
+  text-align: left; font-size: 15px;
+}
+.more-menu > button:last-child { border-bottom: 0; }
+.more-menu > button .muted { margin-left: auto; }
+.more-menu > button.on { color: var(--accent); font-weight: 600; }
+.more-menu .mi { width: 22px; text-align: center; font-family: var(--serif); color: var(--accent); }
+.more-theme select { margin-left: auto; }
+
+/* Panels become a sheet under the text */
+.sheet {
+  flex: 0 0 48%; min-height: 0; display: flex; flex-direction: column; background: var(--surface);
+  border-top: 1px solid var(--border); border-radius: 14px 14px 0 0; box-shadow: 0 -6px 20px rgba(0,0,0,.18); position: relative; z-index: 6;
+}
+.sheet.max { flex-basis: 86%; }
+.sheet-grip { background: none; border: 0; padding: 7px 0 3px; display: flex; justify-content: center; flex-shrink: 0; }
+.sheet-grip span { width: 40px; height: 5px; border-radius: 3px; background: var(--border); }
+.sheet-tabs { display: flex; align-items: center; gap: 8px; padding: 2px 10px 6px; border-bottom: 1px solid var(--border); }
+.sheet .side { width: 100% !important; min-width: 0 !important; flex: 1; border: 0; background: transparent; }
+.sheet .side header { padding: 4px 14px 8px; }
+.sheet .notebook.wide { width: 100% !important; }
+.phone .side-left { position: absolute; inset: 0; z-index: 15; width: 100% !important; border: 0; }
+.phone .verse-actions { bottom: 10px; }
+.phone .chapter-nav .btn { padding: 10px 16px; }
+
+/* Parallel: translations stack under each verse number */
+.phone .parallel table, .phone .parallel tbody, .phone .parallel tr, .phone .parallel td { display: block; width: auto; }
+.phone .parallel thead { display: block; position: sticky; top: 0; z-index: 2; background: var(--surface); border-bottom: 1px solid var(--border); }
+.phone .parallel thead tr { display: flex; gap: 6px; overflow-x: auto; padding: 8px 10px; }
+.phone .parallel th { position: static; display: block; padding: 0; border: 0; flex: 1 0 auto; min-width: 104px; }
+.phone .parallel th .row { gap: 0; }
+.phone .parallel th.num { display: none; }
+.phone .parallel th .btn.ghost { padding: 4px 6px; }
+.phone .parallel tbody tr { border-bottom: 1px solid var(--border); padding: 4px 0 10px; }
+.phone .parallel td { border: 0; padding: 3px 16px; font-size: calc(var(--reading-size) - 2px); }
+.phone .parallel td.num { text-align: left; padding-top: 8px; font-size: 13px; }
+.phone .parallel td[data-label]::before { content: attr(data-label); font: 700 10.5px var(--sans); letter-spacing: .6px; color: var(--muted); margin-right: 7px; vertical-align: 1px; }
+.phone .parallel tr.sel td, .phone .parallel tr.hl td { background: transparent; }
+.phone .parallel tr.sel { background: var(--highlight); }
+.phone .parallel tr.hl { background: rgba(var(--hlc), calc(var(--hl-a) * .75)); }
+.phone .parallel .chapter-nav, .phone .parallel .notice { padding-left: 16px !important; padding-right: 16px !important; }
+
+/* Scripture Web: chapter on top, explorer below */
+.phone .web { flex-direction: column; }
+.phone .web-text { flex: 0 0 34%; border-right: 0; border-bottom: 1px solid var(--border); }
+.phone .web-text .page { padding: 12px 16px 24px; }
+.phone .web-text .chapter-title { font-size: 20px; }
+.phone .web-text .chapter-nav { margin-top: 16px; }
+.phone .web-bar { padding: 8px 10px 0; }
+.phone .web-main { overflow-y: auto; }
+.phone .explorer { padding: 6px 10px 0; gap: 6px; flex: none; }
+.phone .explorer-head { flex-wrap: wrap; gap: 6px 10px; }
+.phone .explorer-head > .grow { flex-basis: 100%; }
+.phone .explorer-title { font-size: 18px; }
+.phone .explorer-stage { flex: none; height: 230px; min-height: 0; }
+.phone .explorer-books { max-height: 56px; }
+.phone .explorer-list { grid-template-columns: 1fr; flex: none; min-height: 0; overflow: visible; }
+.phone .explorer-tip { display: none; }
+.phone .timeline-inner { padding: 10px 12px 40px; gap: 12px; }
+.phone .web-head h2 { font-size: 22px; }
+.phone .tl-stage { max-height: none; }
+
+/* Word study and library on phones */
+.phone .ws-bar { padding: 8px 10px; }
+.phone .ws-page { padding: 14px 14px 60px; }
+.phone .ws-lemma { font-size: 40px; }
+.phone .ws-head { gap: 12px; }
+.phone .ws-stats { flex-wrap: wrap; }
+.phone .ws-stats > div { min-width: 0; flex: 1; padding: 8px; }
+.phone .ws-card { padding: 12px 14px; }
+.phone .ws-barrow .num { min-width: 0; }
+.phone .notebook .stat-grid { grid-template-columns: repeat(2, 1fr); }
+.phone .ol-tools { opacity: 1; flex-wrap: wrap; max-width: 64px; }
+.phone .library .lib-bar { flex-wrap: wrap; }
+.phone .ws-stats span { font-size: 9.5px; letter-spacing: .4px; }
+
+/* ---------- Tablet widths (iPad portrait, narrow windows): desktop layout, slimmer ---------- */
+.side-stack { width: min(420px, 46vw); }
+.side-stack .sheet-tabs { padding: 8px 12px; }
+.side-stack > .side { width: 100% !important; min-width: 0; flex: 1; border: 0; }
+@media (max-width: 1100px) {
+  .topbar .nav-input, .topbar .theme-select { display: none; }
+  .topbar select.input { max-width: 130px; }
+  .notebook { width: min(390px, 44vw); min-width: 0; }
+  .notebook.wide { width: min(600px, 60vw); }
+}
+/* Two toolbar rows rather than a sideways-scrolling one. */
+@media (max-width: 900px) and (min-width: 761px) {
+  .topbar { flex-wrap: wrap; overflow: visible; row-gap: 6px; }
+  .topbar .grow { flex-basis: 0; }
+}

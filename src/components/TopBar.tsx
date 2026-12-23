@@ -4,8 +4,9 @@ import { GROUP_LABELS, coverageNote, listTranslations, type TranslationInfo } fr
 import { THEMES } from '../themes';
 import { useApp, type Layout } from '../state';
 import { setNotebook, useNotebook } from '../lib/userdata';
+import { TABLET_QUERY, useMedia } from '../lib/hooks';
 
-export function TranslationSelect({ value, onChange, title }: { value: string; onChange: (id: string) => void; title?: string }) {
+export function TranslationSelect({ value, onChange, title, short }: { value: string; onChange: (id: string) => void; title?: string; short?: boolean }) {
   const { translationsVersion } = useApp();
   void translationsVersion;
   const groups = new Map<string, TranslationInfo[]>();
@@ -20,7 +21,7 @@ export function TranslationSelect({ value, onChange, title }: { value: string; o
         <optgroup key={g} label={GROUP_LABELS[g] ?? g}>
           {list.map((t) => {
             const note = t.group === 'partial' ? coverageNote(t) : undefined;
-            return <option key={t.id} value={t.id}>{t.abbrev}{t.kind === 'locked' ? ' 🔒' : ''} — {t.name}{note ? ` (${note.toLowerCase()})` : ''}</option>;
+            return <option key={t.id} value={t.id}>{t.abbrev}{t.kind === 'locked' ? ' 🔒' : ''}{short ? '' : ` — ${t.name}${note ? ` (${note.toLowerCase()})` : ''}`}</option>;
           })}
         </optgroup>
       ))}
@@ -28,12 +29,31 @@ export function TranslationSelect({ value, onChange, title }: { value: string; o
   );
 }
 
-export function TopBar({ onHome }: { onHome: () => void }) {
+export function TopBar({ onHome, phone }: { onHome: () => void; phone?: boolean }) {
   const { prefs, setPrefs, pos, go, openSettings, openSearch } = useApp();
   const [nav, setNav] = useState('');
   const notebook = useNotebook();
   useEffect(() => setNav(''), [pos.b, pos.c]);
   const book = BOOKS[pos.b];
+  const tablet = useMedia(TABLET_QUERY);
+
+  if (phone) {
+    // Phone: just the passage, translation and search. Layouts and tools live in the bottom tab bar.
+    return (
+      <div className="topbar">
+        <select className="input book-select" value={pos.b} onChange={(e) => go(Number(e.target.value), 1)} aria-label="Book">
+          <optgroup label="Old Testament">{BOOKS.slice(0, 39).map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</optgroup>
+          <optgroup label="New Testament">{BOOKS.slice(39).map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</optgroup>
+        </select>
+        <select className="input ch-select" value={pos.c} onChange={(e) => go(pos.b, Number(e.target.value))} aria-label="Chapter">
+          {Array.from({ length: book.chapters }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}
+        </select>
+        {prefs.layout !== 'parallel' && <TranslationSelect value={prefs.tid} onChange={(tid) => setPrefs({ tid })} short />}
+        <span className="grow" />
+        <button className="btn icon-btn" onClick={() => openSearch()} aria-label="Search or go to a passage">⌕</button>
+      </div>
+    );
+  }
 
   return (
     <div className="topbar">
@@ -55,7 +75,7 @@ export function TopBar({ onHome }: { onHome: () => void }) {
       >
         <input className="input nav-input" value={nav} onChange={(e) => setNav(e.target.value)} placeholder="Go to John 3:16 or search…" />
       </form>
-      {prefs.layout !== 'parallel' && <TranslationSelect value={prefs.tid} onChange={(tid) => setPrefs({ tid })} />}
+      {prefs.layout !== 'parallel' && <TranslationSelect value={prefs.tid} onChange={(tid) => setPrefs({ tid })} short={tablet} />}
       <span className="grow" />
       <div className="seg" title="Layout (1, 2, 3, 4)">
         {([['reader', 'Reader'], ['study', 'Deep Study'], ['parallel', 'Parallel'], ['web', 'Scripture Web']] as [Layout, string][]).map(([id, label]) => (

@@ -27,4 +27,6 @@ export const applyTheme = (id: string) => {
   const root = document.documentElement;
   for (const [k, v] of Object.entries(th.vars)) root.style.setProperty(k, v);
   root.dataset.theme = th.id;
+  // Phone browsers tint the status bar and window chrome with this color.
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', th.vars['--surface']);
 };

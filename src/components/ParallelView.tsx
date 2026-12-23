@@ -4,6 +4,7 @@ import { getChapter, getInfo } from '../lib/translations';
 import { useApp } from '../state';
 import { TranslationSelect } from './TopBar';
 import { setNotebook, useChapterMarks } from '../lib/userdata';
+import { PHONE_QUERY, useMedia } from '../lib/hooks';
 
 export function ParallelView() {
   const { prefs, setPrefs, pos, sel, select, go, flash, translationsVersion } = useApp();
@@ -27,6 +28,7 @@ export function ParallelView() {
   const setId = (i: number, id: string) => setPrefs({ parallel: ids.map((x, j) => (j === i ? id : x)) });
   const book = BOOKS[pos.b];
   const marks = useChapterMarks(pos.b, pos.c);
+  const phone = useMedia(PHONE_QUERY);
 
   return (
     <div className="parallel" ref={root}>
@@ -37,7 +39,7 @@ export function ParallelView() {
             {ids.map((id, i) => (
               <th key={i}>
                 <div className="row">
-                  <TranslationSelect value={id} onChange={(v) => setId(i, v)} />
+                  <TranslationSelect value={id} onChange={(v) => setId(i, v)} short={phone} />
                   {ids.length > 2 && <button className="btn ghost" onClick={() => setPrefs({ parallel: ids.filter((_, j) => j !== i) })} title="Remove column">✕</button>}
                   {i === ids.length - 1 && ids.length < 4 && (
                     <button className="btn ghost" onClick={() => setPrefs({ parallel: [...ids, 'kjv'] })} title="Add column">＋</button>
@@ -61,7 +63,7 @@ export function ParallelView() {
                 {marks.notes.has(v + 1) && <button className="note-mark" title="Show notes" onClick={(e) => { e.stopPropagation(); select(v + 1); setNotebook({ open: true, tab: 'verse' }); }}>✎</button>}
                 {pos.c}:{v + 1}
               </td>
-              {cols.map((c, i) => <td key={i}>{Array.isArray(c) ? c[v] || <span className="empty-verse">—</span> : ''}</td>)}
+              {cols.map((c, i) => <td key={i} data-label={getInfo(ids[i])?.abbrev}>{Array.isArray(c) ? c[v] || <span className="empty-verse">—</span> : ''}</td>)}
             </tr>
           ))}
         </tbody>

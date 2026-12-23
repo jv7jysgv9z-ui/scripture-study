@@ -1,6 +1,6 @@
 # Scripture Study
 
-A desktop Bible study app (Windows, macOS, Linux) built with Electron + React.
+A Bible study app built with React: a desktop app (Windows, macOS, Linux, via Electron) and the same app as a website you can install on a phone's home screen.
 
 - **Launcher** to pick a layout and theme each time you open it
 - **Reader**: a calm, single-column page; cross references slide in on demand
@@ -43,6 +43,15 @@ Installers for all three platforms are also built by GitHub Actions: open the **
 Installed copies check this repo's latest GitHub Release when they start (and every few hours). On Windows and Linux (AppImage) the new version downloads in the background and installs when you restart; a notice offers **Restart now**. macOS builds are unsigned, which Apple doesn't allow to replace themselves, so on a Mac the app shows a **Download** link instead. Settings → About shows the version and has a **Check for updates** button.
 
 To ship an update, bump `version` in `package.json` on `main` and run the **Build desktop installers** workflow. It publishes the installers plus the `latest*.yml` and `.blockmap` files the updater reads. Versions before 0.3.0 have no updater, so install 0.3.0 by hand once.
+
+## Web and phone version
+
+`npm run build` also produces an installable web app (PWA) in `dist/`. On iPads and wide browser windows it uses the full desktop layout (split screen included). Under 760 px wide it switches to a phone layout: one column, a bottom tab bar (Read, Study, Compare, Web, More), and the interlinear, cross references, notebook and library open as a sheet under the text (tap its grip to make it taller).
+
+- **Hosting**: `vercel.json` is set up for [Vercel](https://vercel.com) (free Hobby plan). Import the repository in Vercel and every push to `main` redeploys. `api/esv.js` is a small Vercel function that passes ESV requests to api.esv.org with the user's own key, since the ESV API can't be called straight from a web page.
+- **Offline**: a service worker (`pwa/sw.js`, filled in at build time by the plugin in `vite.config.ts`) keeps the app and about 22 MB of core data (plus the translation list) (BSB/KJV/ASV, cross references, Strong's) on the device. Anything else is saved the first time it's opened, and **Settings → Offline** downloads whole sections (the other 38 translations, interlinear, word studies, Scripture Web, each commentary, dictionaries).
+- **Your data**: notes, highlights and imported translations stay in the browser on that device. Use **Notebook → Backup** to move them between devices.
+- To try it locally: `npm run build && npx vite preview`.
 
 ## Data and licenses
 

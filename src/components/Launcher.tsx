@@ -1,6 +1,36 @@
 import { BOOKS } from '../lib/data';
 import { THEMES } from '../themes';
 import type { Layout, Pos, Prefs } from '../state';
+import { isDesktop, isInstalled, isIOS, useInstallPrompt } from '../lib/offline';
+import { PHONE_QUERY, useMedia } from '../lib/hooks';
+
+/** Tells web visitors how to install the app (home screen icon, works offline). Hidden in the desktop app and once installed. */
+function InstallHint() {
+  const install = useInstallPrompt();
+  const phone = useMedia(PHONE_QUERY);
+  if (isDesktop() || isInstalled()) return null;
+  if (install) {
+    return (
+      <div className="install-hint">
+        <span className="grow">Install Scripture Study as an app. It opens from {phone ? 'your home screen' : 'its own icon'} and the Bible texts work offline.</span>
+        <button className="btn primary" onClick={install}>Install</button>
+      </div>
+    );
+  }
+  if (isIOS()) {
+    return (
+      <div className="install-hint">
+        <span>To put Scripture Study on your home screen, tap <b>Share</b> <span className="share-glyph" aria-hidden>⬆︎</span> in Safari’s toolbar, then <b>Add to Home Screen</b>. It then opens like an app and the Bible texts work offline.</span>
+      </div>
+    );
+  }
+  if (!phone) return null;
+  return (
+    <div className="install-hint">
+      <span>To put Scripture Study on your home screen, open your browser’s menu <b>⋮</b> and choose <b>Add to Home screen</b> or <b>Install app</b>.</span>
+    </div>
+  );
+}
 
 const LAYOUTS: { id: Layout; name: string; blurb: string; panes: number[] }[] = [
   { id: 'reader', name: 'Reader', blurb: 'A calm, distraction-free page for devotional reading. Cross references slide in when you want them.', panes: [1] },
@@ -14,8 +44,9 @@ export function Launcher({ prefs, pos, setPrefs, onOpen }: { prefs: Prefs; pos: 
     <div className="launcher">
       <h1>Scripture Study</h1>
       <div className="tagline">Choose how you want to study today.</div>
+      <InstallHint />
 
-      <section>
+      <section className="l-layouts">
         <h2>Layouts</h2>
         <div className="cards">
           {LAYOUTS.map((l) => (
@@ -36,7 +67,7 @@ export function Launcher({ prefs, pos, setPrefs, onOpen }: { prefs: Prefs; pos: 
         </div>
       </section>
 
-      <section>
+      <section className="l-themes">
         <h2>Theme</h2>
         <div className="theme-swatches">
           {THEMES.map((t) => (
@@ -56,13 +87,13 @@ export function Launcher({ prefs, pos, setPrefs, onOpen }: { prefs: Prefs; pos: 
         </div>
       </section>
 
-      <section>
+      <section className="l-continue">
         <h2>Pick up where you left off</h2>
         <div className="continue">
           <button className="btn primary" onClick={() => onOpen(prefs.layout)}>
             Continue in {LAYOUTS.find((l) => l.id === prefs.layout)?.name} · {BOOKS[pos.b]?.name} {pos.c}
           </button>
-          <span className="muted small">Press <kbd>Enter</kbd> to continue</span>
+          <span className="muted small enter-hint">Press <kbd>Enter</kbd> to continue</span>
         </div>
       </section>
     </div>

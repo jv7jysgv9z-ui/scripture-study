@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { canWorkOffline, downloadGroup, fmtBytes, isDesktop, offlineStatus, removeGroup, type OfflineGroup } from '../lib/offline';
 import { findBook } from '../lib/data';
 import { coverageNote, deleteModule, getEsvKey, listTranslations, parseModule, saveModule, setEsvKey, type ImportResult } from '../lib/translations';
 import { THEMES } from '../themes';
@@ -6,14 +7,15 @@ import { useApp } from '../state';
 import { describeStatus, updatesApi, useAppVersion, useUpdateStatus } from '../lib/updates';
 
 export function Settings({ onClose, onTranslationsChanged }: { onClose: () => void; onTranslationsChanged: () => void }) {
-  const [tab, setTab] = useState<'translations' | 'display' | 'about'>('translations');
+  const [tab, setTab] = useState<'translations' | 'display' | 'offline' | 'about'>('translations');
+  const tabs = isDesktop() ? (['translations', 'display', 'about'] as const) : (['translations', 'display', 'offline', 'about'] as const);
   return (
     <div className="modal-back" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className="modal">
         <header>
           <h2>Settings</h2>
           <div className="seg" style={{ marginRight: 12 }}>
-            {(['translations', 'display', 'about'] as const).map((t) => (
+            {tabs.map((t) => (
               <button key={t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>{t[0].toUpperCase() + t.slice(1)}</button>
             ))}
           </div>
@@ -22,6 +24,7 @@ export function Settings({ onClose, onTranslationsChanged }: { onClose: () => vo
         <div className="content">
           {tab === 'translations' && <Translations onChanged={onTranslationsChanged} />}
           {tab === 'display' && <Display />}
+          {tab === 'offline' && <Offline />}
           {tab === 'about' && <About />}
         </div>
       </div>
@@ -170,7 +173,7 @@ function Display() {
 function About() {
   return (
     <div style={{ lineHeight: 1.6 }}>
-      <p><strong>Scripture Study</strong> — a desktop Bible study app.</p>
+      <p><strong>Scripture Study</strong> — a Bible study app for computers and phones.</p>
       <Updates />
       <h4>Data sources</h4>
       <ul>
@@ -180,6 +183,83 @@ function About() {
         <li>Strong's Hebrew and Greek dictionaries (public domain), digital edition by <a href="https://github.com/openscriptures/strongs" target="_blank" rel="noreferrer">Open Scriptures</a> (CC BY-SA).</li>
         <li>ESV text, when enabled, from the ESV API, © Crossway. Used by permission.</li>
       </ul>
+    </div>
+  );
+}
+
+function Offline() {
+  const [st, setSt] = useState<Awaited<ReturnType<typeof offlineStatus>> | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const [busy, setBusy] = useState<{ id: string; done: number; total: number } | null>(null);
+  const refresh = () => offlineStatus().then(setSt).catch((e) => setErr(String(e.message ?? e)));
+  useEffect(() => { if (canWorkOffline()) void refresh(); }, []);
+
+  if (!canWorkOffline()) {
+    return <p className="muted">Offline saving needs the app to be opened from its secure (https) web address. Everything still works while you are online.</p>;
+  }
+  const get = async (g: OfflineGroup) => {
+    setErr(null);
+    setBusy({ id: g.id, done: g.cached, total: g.files.length });
+    try { await downloadGroup(g, (done, total) => setBusy({ id: g.id, done, total })); }
+    catch (e) { setErr(String((e as Error).message ?? e)); }
+    setBusy(null);
+    void refresh();
+  };
+  const drop = async (g: OfflineGroup) => { await removeGroup(g); void refresh(); };
+  const getAll = async () => { for (const g of st?.groups ?? []) if (g.cached < g.files.length) await get(g); };
+  const missing = st ? st.groups.filter((g) => g.cached < g.files.length).reduce((n, g) => n + g.bytes - g.cachedBytes, 0) : 0;
+
+  const row = (g: OfflineGroup, removable: boolean) => {
+    const full = g.cached === g.files.length;
+    const mine = busy?.id === g.id;
+    return (
+      <div key={g.id} className="titem">
+        <div className="grow">
+          <strong>{g.name}</strong>
+          <div className="muted small">{g.blurb ? g.blurb + ' · ' : ''}{fmtBytes(g.bytes)}</div>
+        </div>
+        {mine ? (
+          <span className="badge"><span className="spinner" style={{ width: 10, height: 10, verticalAlign: -1 }} /> {Math.round((100 * busy.done) / Math.max(busy.total, 1))}%</span>
+        ) : full ? (
+          <>
+            <span className="badge ok">Saved</span>
+            {removable && <button className="btn small ghost" disabled={!!busy} onClick={() => drop(g)}>Remove</button>}
+          </>
+        ) : (
+          <>
+            {g.cached > 0 && <span className="badge">{Math.round((100 * g.cachedBytes) / Math.max(g.bytes, 1))}% saved</span>}
+            <button className="btn small" disabled={!!busy} onClick={() => get(g)}>Download</button>
+          </>
+        )}
+      </div>
+    );
+  };
+
+  return (
+    <div style={{ lineHeight: 1.55 }}>
+      <p className="muted">
+        The Bible texts work without a connection once the app has been opened. Anything else you open (a commentary,
+        a word study, a book’s interlinear) is saved as you use it. Download whole sections here before a trip or a
+        study without signal.
+      </p>
+      {!st ? (err ? <p className="err">{err}</p> : <p className="muted"><span className="spinner" /> Checking…</p>) : (
+        <>
+          <div className="tlist">{row(st.core, false)}</div>
+          <div className="row" style={{ margin: '18px 0 8px' }}>
+            <h4 className="grow" style={{ margin: 0 }}>Study library</h4>
+            {missing > 0 && <button className="btn primary small" disabled={!!busy} onClick={getAll}>Download all ({fmtBytes(missing)})</button>}
+          </div>
+          <div className="tlist">{st.groups.map((g) => row(g, true))}</div>
+          {err && <p className="err">{err}</p>}
+          {st.usage != null && (
+            <p className="muted small" style={{ marginTop: 14 }}>
+              Using {fmtBytes(st.usage)} of storage{st.quota ? ` (this browser allows about ${fmtBytes(st.quota)})` : ''}.
+              {st.persisted === false && ' Add the app to your home screen so your phone keeps these files.'}
+            </p>
+          )}
+          <p className="muted small">Your notes, highlights and bookmarks are kept on this device only. Use Notebook → Backup to copy them to another device.</p>
+        </>
+      )}
     </div>
   );
 }
