@@ -1,6 +1,6 @@
 # Scripture Study
 
-A Bible study app built with React: a desktop app (Windows, macOS, Linux, via Electron) and the same app as a website you can install on a phone's home screen.
+A Bible study app built with React: a desktop app (Windows, macOS, Linux, via Electron) and the same app as a website you can install on a phone's home screen. To start using it, see [Get the app](#get-the-app).
 
 - **Launcher** to pick a layout and theme each time you open it
 - **Reader**: a calm, single-column page; cross references slide in on demand
@@ -16,6 +16,49 @@ A Bible study app built with React: a desktop app (Windows, macOS, Linux, via El
 - **8 themes**: Daylight, Dusk, Parchment, Midnight (OLED black), High Contrast, Glacier, Olive Grove, Royal
 - Text size, serif/sans, paragraph or verse-per-line, keyboard shortcuts (`←`/`→` chapters, `Ctrl+K` search, `1`–`4` layouts, `C` commentary, `D` dictionary, `S` split screen)
 
+## Get the app
+
+You don't need to build anything. Pick whichever fits your device.
+
+### Use it in a browser (any device)
+
+Open **[scripture-study-nine.vercel.app](https://scripture-study-nine.vercel.app/)**. It works in Chrome, Edge, Safari and Firefox. On a computer or iPad you get the full layout; on a phone you get a phone layout with a bar at the bottom (Read, Study, Compare, Web, More).
+
+### iPhone or iPad
+
+1. Open [scripture-study-nine.vercel.app](https://scripture-study-nine.vercel.app/) in **Safari**.
+2. Tap **Share** (the square with an arrow). On newer iPhones it may be under the **⋯** button first.
+3. Scroll down and tap **Add to Home Screen**, then **Add**. If you don't see it, tap **Edit Actions** or **More** at the bottom of the list.
+4. Open Scripture Study from the new icon once while you're online, so the Bible texts can save for offline use.
+
+### Android
+
+1. Open [scripture-study-nine.vercel.app](https://scripture-study-nine.vercel.app/) in **Chrome**.
+2. Tap **Install** on the start screen if it appears. Otherwise open the **⋮** menu and choose **Add to Home screen** or **Install app**.
+3. Open it from the new icon once while you're online, so the Bible texts can save for offline use.
+
+### Windows
+
+1. Go to the [latest release](https://github.com/jv7jysgv9z-ui/scripture-study/releases/latest) and download **Scripture-Study-Setup-<version>.exe** (under **Assets**).
+2. Run it. Because the app isn't signed with a paid certificate, Windows shows **"Windows protected your PC"**. Click **More info**, then **Run anyway**. Your browser may also ask you to confirm the download first (choose **Keep**).
+3. The app installs and opens. It updates itself from then on: when a new version is ready it offers **Restart now**.
+
+### Linux
+
+1. From the [latest release](https://github.com/jv7jysgv9z-ui/scripture-study/releases/latest), download **Scripture-Study-<version>.AppImage**.
+2. Make it runnable: right-click → Properties → Permissions → **Allow executing as a program**, or run `chmod +x Scripture-Study-*.AppImage`.
+3. Double-click it to open. Like the Windows version, it updates itself.
+
+### Mac
+
+The latest release has no Mac installer yet. Until it does, the easiest option is the website: in Safari choose **File → Add to Dock**, or in Chrome or Edge click the install icon in the address bar, and it opens in its own window like an app. Older Mac builds (Apple silicon) are on the [releases page](https://github.com/jv7jysgv9z-ui/scripture-study/releases); because they're unsigned, open them the first time by right-clicking the app and choosing **Open**.
+
+### After installing
+
+- **Offline**: the core Bible texts (KJV, ASV, BSB), cross references and Strong's work offline right away. To keep the other translations, commentaries, word studies, dictionaries and Scripture Web offline on a phone or in the browser, go to **Settings → Offline** and download the sections you want. The desktop app has everything built in.
+- **ESV**: paste your free key from [api.esv.org](https://api.esv.org/) in **Settings → Translations**. Do this once on each device.
+- **Your notes and highlights** stay on the device where you made them. To move them to another device, use **Notebook → Backup** to save a backup file, then restore it on the other device.
+
 ## Translations
 
 | Translation | How it works |
@@ -25,9 +68,9 @@ A Bible study app built with React: a desktop app (Windows, macOS, Linux, via El
 | ESV | Copyrighted by Crossway. Paste your free personal API key from [api.esv.org](https://api.esv.org/) in **Settings → Translations**; chapters load online |
 | NKJV, NIV, others | Copyrighted, so they can't be shipped in this repo. If you own a licensed digital copy, import it in **Settings → Translations** (CSV/TSV `book,chapter,verse,text`, or JSON). It is stored only on your computer |
 
-## Running it
+## Building it yourself
 
-Requires Node.js 22+.
+For developers. Requires Node.js 22+.
 
 ```sh
 npm install
