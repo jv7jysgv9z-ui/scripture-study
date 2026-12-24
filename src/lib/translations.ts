@@ -158,6 +158,7 @@ async function esvCall(endpoint: 'text' | 'search', params: Record<string, strin
     for (const [k, v] of Object.entries(params)) url.searchParams.set(k, String(v));
     r = await fetch(url, { headers });
   }
+  if (r.status === 429) throw new Error('Too many ESV requests in a short time. Wait a minute and try again.');
   if (!r.ok) throw new Error(`ESV API error ${r.status}`);
   return r.json();
 }
