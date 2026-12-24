@@ -2,6 +2,7 @@ import { formatRange, formatRef, getXrefs, splitKey } from '../lib/data';
 import { useAsync } from '../lib/hooks';
 import { getInfo, getVerse } from '../lib/translations';
 import { useApp } from '../state';
+import { pressable } from '../lib/a11y';
 
 /** Preview text comes from an offline translation so cross refs never trigger dozens of API calls. */
 export function previewTid(tid: string) {
@@ -20,9 +21,9 @@ export function XrefPanel({ onClose }: { onClose?: () => void }) {
   const max = val?.[0]?.r[2] ?? 1;
 
   return (
-    <aside className="side" style={{ width: 'min(360px, 27vw)' }}>
+    <aside aria-label="Cross references" className="side" style={{ width: 'min(360px, 27vw)' }}>
       <header>
-        <h3>Cross references</h3>
+        <h2>Cross references</h2>
         {sel && <span className="tag">{formatRef(pos.b, pos.c, sel, true)}</span>}
         {onClose && <button className="btn ghost" onClick={onClose} title="Close">✕</button>}
       </header>
@@ -41,7 +42,7 @@ export function XrefPanel({ onClose }: { onClose?: () => void }) {
             {val.map(({ r, text }) => {
               const s = splitKey(r[0]);
               return (
-                <div key={r[0] + '-' + r[1]} className="xref" onClick={() => go(s.b, s.c, s.v)}>
+                <div key={r[0] + '-' + r[1]} className="xref" {...pressable(() => go(s.b, s.c, s.v))}>
                   <div className="ref">
                     <span className="grow">{formatRange(r[0], r[1])}</span>
                     <div className="votes" style={{ width: Math.max(6, (60 * Math.max(r[2], 0)) / Math.max(max, 1)) }} title={`${r[2]} votes`} />

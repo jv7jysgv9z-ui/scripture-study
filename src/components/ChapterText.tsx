@@ -4,6 +4,7 @@ import { useChapter } from '../lib/hooks';
 import { availableBooks, getInfo } from '../lib/translations';
 import { useApp } from '../state';
 import { setNotebook, useChapterMarks } from '../lib/userdata';
+import { verseKeys } from '../lib/a11y';
 
 export function ChapterText({ tid }: { tid: string }) {
   const { pos, sel, flash, select, go, prefs, openSettings, translationsVersion, openDictionary } = useApp();
@@ -46,7 +47,11 @@ export function ChapterText({ tid }: { tid: string }) {
               key={i}
               data-v={i + 1}
               className={`verse ${sel === i + 1 ? 'sel' : ''} ${flash === i + 1 ? 'flash' : ''} ${marks.hl[i + 1] ? 'hl hl-' + marks.hl[i + 1] : ''}`}
+              role="button"
+              tabIndex={(sel ?? 1) === i + 1 ? 0 : -1}
+              aria-pressed={sel === i + 1}
               onClick={() => select(sel === i + 1 ? null : i + 1)}
+              onKeyDown={verseKeys(i + 1, verses.length, sel === i + 1, select)}
               onDoubleClick={() => {
                 // Double-click a word to look it up in the Bible dictionaries.
                 const word = window.getSelection()?.toString().trim().replace(/[^A-Za-z’' -]/g, '');

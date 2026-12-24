@@ -17,9 +17,9 @@ const TABS: [NotebookTab, string][] = [['verse', 'Verse'], ['notes', 'Notes'], [
 export function Notebook() {
   const nb = useNotebook();
   return (
-    <aside className={`side notebook ${nb.wide ? 'wide' : ''}`}>
+    <aside aria-label="Notebook" className={`side notebook ${nb.wide ? 'wide' : ''}`}>
       <header>
-        <h3>Notebook</h3>
+        <h2>Notebook</h2>
         <button className="btn ghost" onClick={() => setNotebook({ wide: !nb.wide })} title={nb.wide ? 'Narrower' : 'Wider'}>{nb.wide ? '⇥' : '⇤'}</button>
         <button className="btn ghost" onClick={() => setNotebook({ open: false })} title="Close notebook">✕</button>
       </header>

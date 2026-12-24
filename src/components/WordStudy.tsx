@@ -5,6 +5,7 @@ import { getVerse } from '../lib/translations';
 import { getWordStudy, parseMorph, renderingKey, renderings, type Occurrence } from '../lib/wordstudy';
 import { useApp } from '../state';
 import { previewTid } from './XrefPanel';
+import { pressable } from '../lib/a11y';
 
 const PAGE = 100;
 
@@ -50,7 +51,7 @@ export function WordStudy({ id, canBack, onBack, onOpen, onClose }: { id: string
     <div className="ws">
       <div className="ws-bar">
         {canBack && <button className="btn ghost" onClick={onBack} title="Back to the previous word">← Back</button>}
-        <h3>Word study</h3>
+        <h2>Word study</h2>
         <span className="grow" />
         <button className="btn" onClick={() => openSearch(id)} title="List every verse in the search panel">Search {id}</button>
         <button className="btn ghost" onClick={onClose} title="Close (Esc)">✕</button>
@@ -181,14 +182,14 @@ function BookChart({ counts, words, ot, perK, active, onPick }: { counts: number
   const W = 640, H = 190, top = 14, bottom = 44, left = 4;
   const bw = (W - left * 2) / ids.length;
   return (
-    <svg className="ws-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Occurrences by book">
+    <svg className="ws-chart" viewBox={`0 0 ${W} ${H}`} role="group" aria-label="Occurrences by book. Pick a book to list its verses.">
       <line x1={left} x2={W - left} y1={H - bottom} y2={H - bottom} className="axis" />
       {ids.map((b, i) => {
         const h = (vals[i] / max) * (H - top - bottom);
         const x = left + i * bw;
         const label = perK ? vals[i].toFixed(2) : String(counts[b]);
         return (
-          <g key={b} className={`bar ${active === b ? 'on' : ''} ${counts[b] ? '' : 'zero'}`} onClick={() => counts[b] && onPick(b)}>
+          <g key={b} className={`bar ${active === b ? 'on' : ''} ${counts[b] ? '' : 'zero'}`} {...(counts[b] ? { ...pressable(() => onPick(b), `${BOOKS[b].name}: ${counts[b].toLocaleString()}`), 'aria-pressed': active === b } : {})}>
             <title>{`${BOOKS[b].name}: ${counts[b].toLocaleString()} (${((counts[b] / Math.max(1, words[b])) * 1000).toFixed(2)} per 1,000 words)`}</title>
             <rect x={x} y={top} width={bw} height={H - top - bottom} className="hit" />
             <rect x={x + bw * 0.15} y={H - bottom - h} width={bw * 0.7} height={Math.max(h, counts[b] ? 1.5 : 0)} rx={1.5} className="fill" />
@@ -263,7 +264,7 @@ function OccurrenceList({ occ, isHeb, parse, onOpen }: { occ: Occurrence[]; isHe
         return (
           <div key={k}>
             {head && <div className="ws-bookhead">{head}</div>}
-            <div className="xref" onClick={() => onOpen(k)}>
+            <div className="xref" {...pressable(() => onOpen(k))}>
               <div className="ref">
                 {s.v ? formatRef(s.b, s.c, s.v) : `${formatRef(s.b, s.c)} (title)`}
                 <span className="grow" />

@@ -31,9 +31,9 @@ export function StudyPanel() {
   );
 
   return (
-    <aside className="side" style={{ width: 'min(440px, 32vw)' }}>
+    <aside aria-label="Interlinear and word study" className="side" style={{ width: 'min(440px, 32vw)' }}>
       <header>
-        <h3>Interlinear & word study</h3>
+        <h2>Interlinear & word study</h2>
         {sel && <span className="tag">{formatRef(pos.b, pos.c, sel, true)}</span>}
       </header>
       <div className="content">

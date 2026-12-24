@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useFocusTrap } from '../lib/a11y';
 import { canWorkOffline, downloadGroup, fmtBytes, isDesktop, offlineStatus, removeGroup, type OfflineGroup } from '../lib/offline';
 import { findBook } from '../lib/data';
 import { coverageNote, deleteModule, getEsvKey, listTranslations, parseModule, saveModule, setEsvKey, type ImportResult } from '../lib/translations';
@@ -9,17 +10,19 @@ import { describeStatus, updatesApi, useAppVersion, useUpdateStatus } from '../l
 export function Settings({ onClose, onTranslationsChanged }: { onClose: () => void; onTranslationsChanged: () => void }) {
   const [tab, setTab] = useState<'translations' | 'display' | 'offline' | 'about'>('translations');
   const tabs = isDesktop() ? (['translations', 'display', 'about'] as const) : (['translations', 'display', 'offline', 'about'] as const);
+  const box = useRef<HTMLDivElement>(null);
+  useFocusTrap(box);
   return (
     <div className="modal-back" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="modal">
-        <header>
-          <h2>Settings</h2>
+      <div className="modal" ref={box} role="dialog" aria-modal="true" aria-labelledby="settings-title" tabIndex={-1}>
+        <header role="none">
+          <h2 id="settings-title">Settings</h2>
           <div className="seg" style={{ marginRight: 12 }}>
             {tabs.map((t) => (
-              <button key={t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>{t[0].toUpperCase() + t.slice(1)}</button>
+              <button key={t} className={tab === t ? 'on' : ''} aria-pressed={tab === t} onClick={() => setTab(t)}>{t[0].toUpperCase() + t.slice(1)}</button>
             ))}
           </div>
-          <button className="btn ghost" onClick={onClose}>✕</button>
+          <button className="btn ghost" onClick={onClose} aria-label="Close settings">✕</button>
         </header>
         <div className="content">
           {tab === 'translations' && <Translations onChanged={onTranslationsChanged} />}
@@ -95,13 +98,13 @@ function Translations({ onChanged }: { onChanged: () => void }) {
         ))}
       </div>
 
-      <h4>Why aren't ESV, NKJV and NIV built in?</h4>
+      <h3>Why aren't ESV, NKJV and NIV built in?</h3>
       <p className="muted">
         Those translations are copyrighted by their publishers, so they can't be shipped inside the app. Every built-in translation above is public domain or under an open licence that allows sharing it.
         You can still read the others legally:
       </p>
 
-      <h4>ESV — free API key</h4>
+      <h3>ESV — free API key</h3>
       <p className="muted small">
         Crossway offers a free key for personal, non-commercial use. Create an account and an "application" at{' '}
         <a href="https://api.esv.org/account/create-application/" target="_blank" rel="noreferrer">api.esv.org</a>, then paste the key here. Chapters are fetched
@@ -113,13 +116,13 @@ function Translations({ onChanged }: { onChanged: () => void }) {
       </div>
       {saved && <p className="small" style={{ color: 'var(--accent)' }}>{key ? 'Saved. ESV is now in the translation list.' : 'Key removed.'}</p>}
 
-      <h4>NKJV, NIV or any other translation — import a file</h4>
+      <h3>NKJV, NIV or any other translation — import a file</h3>
       <p className="muted small">
         If you own a digital copy you're licensed to use, import it here. It is stored only on this computer. Accepted formats: CSV or TSV with the columns
         <code> book, chapter, verse, text</code> (book can be a name like "John", an abbreviation, or 1–66), or JSON in this app's or the common
         <code> books → chapters → verses</code> layout.
       </p>
-      <input type="file" accept=".csv,.tsv,.txt,.json" onChange={(e) => pick(e.target.files?.[0])} />
+      <input type="file" accept=".csv,.tsv,.txt,.json" aria-label="Choose a translation file to import" onChange={(e) => pick(e.target.files?.[0])} />
       {err && <p className="err">{err}</p>}
       {file && (
         <div className="locked" style={{ marginTop: 12 }}>
@@ -142,7 +145,7 @@ function Display() {
   const { prefs, setPrefs } = useApp();
   return (
     <>
-      <h4>Theme</h4>
+      <h3>Theme</h3>
       <div className="row" style={{ flexWrap: 'wrap' }}>
         {THEMES.map((t) => (
           <button key={t.id} className={`btn ${prefs.theme === t.id ? 'active' : ''}`} onClick={() => setPrefs({ theme: t.id })}>
@@ -151,9 +154,9 @@ function Display() {
           </button>
         ))}
       </div>
-      <h4>Text size: {prefs.fontSize}px</h4>
+      <h3>Text size: {prefs.fontSize}px</h3>
       <input type="range" min={14} max={30} value={prefs.fontSize} onChange={(e) => setPrefs({ fontSize: Number(e.target.value) })} style={{ width: 300 }} />
-      <h4>Reading style</h4>
+      <h3>Reading style</h3>
       <div className="row">
         <div className="seg">
           <button className={!prefs.sans ? 'on' : ''} onClick={() => setPrefs({ sans: false })}>Serif</button>
@@ -164,7 +167,7 @@ function Display() {
           <button className={prefs.lines ? 'on' : ''} onClick={() => setPrefs({ lines: true })}>Verse per line</button>
         </div>
       </div>
-      <h4>Keyboard shortcuts</h4>
+      <h3>Keyboard shortcuts</h3>
       <p className="muted"><kbd>←</kbd> / <kbd>→</kbd> previous / next chapter · <kbd>Ctrl</kbd>+<kbd>K</kbd> or <kbd>/</kbd> search · <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> switch layout · <kbd>Esc</kbd> close panel</p>
     </>
   );
@@ -175,7 +178,7 @@ function About() {
     <div style={{ lineHeight: 1.6 }}>
       <p><strong>Scripture Study</strong> — a Bible study app for computers and phones.</p>
       <Updates />
-      <h4>Data sources</h4>
+      <h3>Data sources</h3>
       <ul>
         <li>King James Version, American Standard Version (1901), Berean Standard Bible — public domain.</li>
         <li>Cross references from <a href="https://www.openbible.info/labs/cross-references/" target="_blank" rel="noreferrer">OpenBible.info</a> (CC BY).</li>
@@ -246,7 +249,7 @@ function Offline() {
         <>
           <div className="tlist">{row(st.core, false)}</div>
           <div className="row" style={{ margin: '18px 0 8px' }}>
-            <h4 className="grow" style={{ margin: 0 }}>Study library</h4>
+            <h3 className="grow" style={{ margin: 0 }}>Study library</h3>
             {missing > 0 && <button className="btn primary small" disabled={!!busy} onClick={getAll}>Download all ({fmtBytes(missing)})</button>}
           </div>
           <div className="tlist">{st.groups.map((g) => row(g, true))}</div>
@@ -272,7 +275,7 @@ function Updates() {
   const busy = s.state === 'checking' || s.state === 'downloading';
   return (
     <>
-      <h4>Updates</h4>
+      <h3>Updates</h3>
       <p style={{ margin: '4px 0' }}>
         Version {version ?? '…'}. {s.manual
           ? 'The app checks GitHub for new versions when it starts and links you to the download.'

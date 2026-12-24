@@ -41,7 +41,7 @@ const LAYOUTS: { id: Layout; name: string; blurb: string; panes: number[] }[] = 
 
 export function Launcher({ prefs, pos, setPrefs, onOpen }: { prefs: Prefs; pos: Pos; setPrefs: (p: Partial<Prefs>) => void; onOpen: (l: Layout) => void }) {
   return (
-    <div className="launcher">
+    <main className="launcher">
       <h1>Scripture Study</h1>
       <div className="tagline">Choose how you want to study today.</div>
       <InstallHint />
@@ -96,6 +96,6 @@ export function Launcher({ prefs, pos, setPrefs, onOpen }: { prefs: Prefs; pos: 
           <span className="muted small enter-hint">Press <kbd>Enter</kbd> to continue</span>
         </div>
       </section>
-    </div>
+    </main>
   );
 }

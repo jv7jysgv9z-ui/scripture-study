@@ -75,7 +75,7 @@ export function SplitPane({ pos, setPos, active, onActivate }: { pos: Pos; setPo
     <AppCtx.Provider value={ctx}>
       <div className={`split-pane ${active ? 'active' : ''}`} onMouseDownCapture={onActivate} onFocusCapture={onActivate}>
         <div className="split-bar">
-          <select className="input" value={view} onChange={(e) => setPrefs({ splitView: e.target.value as SplitView })} title="What this pane shows">
+          <select className="input" value={view} onChange={(e) => setPrefs({ splitView: e.target.value as SplitView })} title="What this pane shows" aria-label="What this pane shows">
             {VIEWS.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
           </select>
           <button
@@ -87,11 +87,11 @@ export function SplitPane({ pos, setPos, active, onActivate }: { pos: Pos; setPo
           </button>
           {!linked && (
             <>
-              <select className="input" value={p.b} onChange={(e) => go(Number(e.target.value), 1)} title="Book">
+              <select className="input" value={p.b} onChange={(e) => go(Number(e.target.value), 1)} title="Book" aria-label="Book">
                 <optgroup label="Old Testament">{BOOKS.slice(0, 39).map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</optgroup>
                 <optgroup label="New Testament">{BOOKS.slice(39).map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</optgroup>
               </select>
-              <select className="input" value={p.c} onChange={(e) => go(p.b, Number(e.target.value))} title="Chapter">
+              <select className="input" value={p.c} onChange={(e) => go(p.b, Number(e.target.value))} title="Chapter" aria-label="Chapter">
                 {Array.from({ length: book.chapters }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}
               </select>
             </>

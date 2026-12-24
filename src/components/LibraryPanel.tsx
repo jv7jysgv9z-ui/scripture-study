@@ -5,6 +5,7 @@ import { getCommentaries, getCommentaryBook, getDictionaries, getHeadwords, matc
 import { getVerse } from '../lib/translations';
 import { useApp } from '../state';
 import { previewTid } from './XrefPanel';
+import { pressable } from '../lib/a11y';
 
 /** Click handling for commentary/dictionary HTML: Bible references navigate, "see" links open the dictionary. */
 function useRichClicks() {
@@ -25,7 +26,7 @@ function useRichClicks() {
 export function LibraryPanel() {
   const { prefs, setPrefs } = useApp();
   return (
-    <aside className="side library" style={{ width: 'min(480px, 34vw)' }}>
+    <aside aria-label="Commentary and dictionary" className="side library" style={{ width: 'min(480px, 34vw)' }}>
       <header>
         <div className="seg">
           <button className={prefs.library === 'commentary' ? 'on' : ''} onClick={() => setPrefs({ library: 'commentary' })}>Commentary</button>
@@ -108,7 +109,7 @@ export function CommentaryView() {
             {chapter.length === 0 && <p className="muted">{info.short} has no comment on {BOOKS[pos.b].name} {pos.c}.</p>}
             {chapter.map((r, i) => (
               <section key={i} data-i={i} className={`centry ${i === active ? 'on' : ''}`}>
-                <h5 onClick={() => r[1] > 0 && go(pos.b, pos.c, r[1])} title={r[1] > 0 ? 'Show in the text' : undefined}>{rowLabel(pos.b, r)}</h5>
+                <h5 {...(r[1] > 0 ? pressable(() => go(pos.b, pos.c, r[1])) : {})} title={r[1] > 0 ? 'Show in the text' : undefined}>{rowLabel(pos.b, r)}</h5>
                 <div className="rich" dangerouslySetInnerHTML={{ __html: r[3] }} />
               </section>
             ))}

@@ -92,7 +92,7 @@ a { color: var(--accent); }
 .side { background: var(--surface); border-left: 1px solid var(--border); display: flex; flex-direction: column; min-height: 0; }
 .side-left { border-left: 0; border-right: 1px solid var(--border); }
 .side header { padding: 12px 14px 8px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--border); }
-.side header h3 { margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--muted); flex: 1; }
+.side header h2, .side header h3 { margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--muted); flex: 1; }
 .side .content { padding: 12px 14px; overflow: auto; flex: 1; min-height: 0; }
 
 /* ---------- Reading ---------- */
@@ -159,7 +159,7 @@ mark { background: var(--highlight); color: inherit; border-bottom: 2px solid va
 .modal header { display: flex; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--border); }
 .modal header h2 { margin: 0; font-size: 18px; flex: 1; }
 .modal .content { padding: 18px; overflow: auto; }
-.modal h4 { margin: 18px 0 8px; }
+.modal h3, .modal h4 { margin: 18px 0 8px; font-size: 1em; }
 .tlist { display: flex; flex-direction: column; gap: 8px; }
 .titem { display: flex; gap: 12px; align-items: center; padding: 10px 12px; background: var(--surface-2); border-radius: 8px; border: 1px solid var(--border); }
 .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); white-space: nowrap; }
@@ -308,7 +308,7 @@ kbd { font-family: var(--sans); font-size: 11px; border: 1px solid var(--border)
 .body { position: relative; }
 .ws { position: absolute; inset: 0; z-index: 20; background: var(--bg); display: flex; flex-direction: column; min-height: 0; }
 .ws-bar { display: flex; align-items: center; gap: 8px; padding: 8px 14px; background: var(--surface); border-bottom: 1px solid var(--border); }
-.ws-bar h3 { margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--muted); }
+.ws-bar h2, .ws-bar h3 { margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--muted); }
 .ws-scroll { flex: 1; overflow: auto; min-height: 0; }
 .ws-page { max-width: 1240px; margin: 0 auto; padding: 24px 28px 80px; }
 .ws-head { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; margin-bottom: 18px; }
@@ -596,3 +596,14 @@ body { overscroll-behavior: none; }
   .topbar { flex-wrap: wrap; overflow: visible; row-gap: 6px; }
   .topbar .grow { flex-basis: 0; }
 }
+
+/* Keyboard focus: a clear ring on whatever the keyboard is on (mouse clicks don't show it). */
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.verse:focus-visible { outline-offset: 1px; border-radius: 3px; }
+.xref:focus-visible, .centry h5[role="button"]:focus-visible { outline-offset: -2px; border-radius: 6px; }
+.ws-chart .bar:focus-visible { outline: none; }
+.ws-chart .bar:focus-visible .hit { stroke: var(--accent); stroke-width: 2; fill-opacity: .15; fill: var(--accent); }
+.modal:focus { outline: none; }
+.centry h5[role="button"] { cursor: pointer; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }

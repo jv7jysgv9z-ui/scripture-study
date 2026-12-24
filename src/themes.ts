@@ -15,7 +15,7 @@ const t = (id: string, name: string, blurb: string, v: [string, string, string, 
 export const THEMES: Theme[] = [
   t('light', 'Daylight', 'Clean and bright', ['#f7f7f5', '#ffffff', '#efefec', '#dedcd6', '#1d1d1f', '#6b6a66', '#2f5fd0', '#ffffff', 'rgba(47,95,208,.10)', '#2f5fd0']),
   t('dark', 'Dusk', 'Easy on the eyes at night', ['#15171c', '#1c1f26', '#252932', '#2f3440', '#e6e8ee', '#9298a6', '#7aa2ff', '#0d1220', 'rgba(122,162,255,.14)', '#7aa2ff']),
-  t('parchment', 'Parchment', 'Warm sepia, like an old study Bible', ['#f1e7d0', '#f8f0dc', '#eadcbc', '#d8c69f', '#3b2f1e', '#7a6648', '#9a4a1c', '#fff8ea', 'rgba(154,74,28,.12)', '#9a4a1c']),
+  t('parchment', 'Parchment', 'Warm sepia, like an old study Bible', ['#f1e7d0', '#f8f0dc', '#eadcbc', '#d8c69f', '#3b2f1e', '#715e42', '#9a4a1c', '#fff8ea', 'rgba(154,74,28,.12)', '#9a4a1c']),
   t('oled', 'Midnight', 'True black for OLED screens', ['#000000', '#0a0a0a', '#141414', '#222222', '#d9d9d9', '#808080', '#e0b04a', '#000000', 'rgba(224,176,74,.15)', '#e0b04a']),
   t('contrast', 'High Contrast', 'Maximum legibility', ['#000000', '#000000', '#111111', '#ffffff', '#ffffff', '#ffff00', '#00ffff', '#000000', 'rgba(255,255,0,.25)', '#ffff00']),
   t('nord', 'Glacier', 'Cool arctic slate', ['#2e3440', '#353c4a', '#3b4252', '#4c566a', '#eceff4', '#a3adbf', '#88c0d0', '#1f242d', 'rgba(136,192,208,.16)', '#88c0d0']),

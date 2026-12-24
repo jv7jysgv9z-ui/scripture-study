@@ -4,6 +4,7 @@ import { getInfo, getVerse, search, type SearchHit, type SearchOpts } from '../l
 import { useApp } from '../state';
 import { previewTid } from './XrefPanel';
 import { findWords, type WordHit } from '../lib/wordstudy';
+import { pressable } from '../lib/a11y';
 
 function highlight(text: string, q: string, mode: SearchOpts['mode']) {
   const terms = (mode === 'phrase' ? [q] : q.split(/\s+/)).filter(Boolean).map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
@@ -71,9 +72,9 @@ export function SearchPanel({ initial, onClose }: { initial: string; onClose: ()
   }, [initial]);
 
   return (
-    <aside className="side side-left" style={{ width: 'min(400px, 30vw)' }}>
+    <aside aria-label="Search" className="side side-left" style={{ width: 'min(400px, 30vw)' }}>
       <header>
-        <h3>Search</h3>
+        <h2>Search</h2>
         <button className="btn ghost" onClick={onClose} title="Close (Esc)">✕</button>
       </header>
       <div className="content">
@@ -129,7 +130,7 @@ export function SearchPanel({ initial, onClose }: { initial: string; onClose: ()
             {result.hits.map((h) => {
               const s = splitKey(h.key);
               return (
-                <div key={h.key} className="xref" onClick={() => go(s.b, s.c, s.v)}>
+                <div key={h.key} className="xref" {...pressable(() => go(s.b, s.c, s.v))}>
                   <div className="ref">{formatRef(s.b, s.c, s.v)}</div>
                   <div className="txt">{result.strongs ? h.text : highlight(h.text, q.trim(), mode)}</div>
                 </div>
