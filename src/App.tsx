@@ -126,7 +126,7 @@ export default function App() {
           <TopBar onHome={() => setScreen('launcher')} phone />
           <div className="body">
             {search.open && <SearchPanel key={search.n} initial={search.q} onClose={() => setSearch((s) => ({ ...s, open: false }))} />}
-            <div className="main-pane">
+            <main className="main-pane" aria-label="Bible text">
               {prefs.layout === 'web' ? (
                 <WebView />
               ) : prefs.layout === 'parallel' ? (
@@ -136,7 +136,7 @@ export default function App() {
               )}
               {/* The notebook and library sheets have their own verse tools, and the bar would cover the little text left above them. */}
               {!(prefs.layout === 'web' && prefs.webTab === 'timeline') && !notebook.open && !prefs.library && <VerseActions />}
-            </div>
+            </main>
             {/* Phone: at most one panel, as a sheet under the text. Tap the grip to make it taller. */}
             {(() => {
               let panel: React.ReactNode = null;
@@ -184,7 +184,7 @@ export default function App() {
           <TopBar onHome={() => setScreen('launcher')} />
           <div className="body">
             {search.open && <SearchPanel key={search.n} initial={search.q} onClose={() => setSearch((s) => ({ ...s, open: false }))} />}
-            <div className={`panes ${prefs.split ? 'is-split' : ''}`} ref={panes}>
+            <main className={`panes ${prefs.split ? 'is-split' : ''}`} ref={panes} aria-label="Bible text">
               <div
                 className={`main-pane ${prefs.split && activePane === 'main' ? 'active' : ''}`}
                 style={prefs.split ? { flex: `0 0 calc(${prefs.splitRatio * 100}% - 3px)` } : undefined}
@@ -206,7 +206,7 @@ export default function App() {
                   <SplitPane pos={pos2} setPos={setPos2} active={activePane === 'split'} onActivate={() => setActivePane('split')} />
                 </>
               )}
-            </div>
+            </main>
             {/* Tablet-width Deep Study (iPad portrait): interlinear and cross references share one column with tabs, and the notebook or library replaces it. */}
             {prefs.layout === 'study' && tablet && !notebook.open && !prefs.library && (
               <div className="side side-stack">

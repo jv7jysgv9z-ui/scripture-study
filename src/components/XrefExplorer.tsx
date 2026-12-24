@@ -5,6 +5,7 @@ import { getVerse } from '../lib/translations';
 import { loadSetting, saveSetting } from '../lib/store';
 import { useApp } from '../state';
 import { previewTid } from './XrefPanel';
+import { pressable } from '../lib/a11y';
 
 interface Link { from: number; to: number; votes: number }
 interface Geo { W: number; H: number; DPR: number; x0: number; x1: number; base: number; top: number; sx: number }
@@ -293,7 +294,7 @@ function ExplorerItem({ graph, link, showFrom, ptid, onOpen, onHover }: { graph:
     return () => { live = false; };
   }, [ptid, to.b, to.c, to.v]);
   return (
-    <div className="xref" onClick={() => onOpen(link.to)} onMouseEnter={() => onHover(true)} onMouseLeave={() => onHover(false)}>
+    <div className="xref" {...pressable(() => onOpen(link.to))} onMouseEnter={() => onHover(true)} onMouseLeave={() => onHover(false)} onFocus={() => onHover(true)} onBlur={() => onHover(false)}>
       <div className="ref">
         <span className="grow">{formatRef(to.b, to.c, to.v)}{showFrom && <span className="muted small"> from v{from.v}</span>}</span>
         <span className="muted small">{link.votes}</span>

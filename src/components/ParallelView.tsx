@@ -5,6 +5,7 @@ import { useApp } from '../state';
 import { TranslationSelect } from './TopBar';
 import { setNotebook, useChapterMarks } from '../lib/userdata';
 import { PHONE_QUERY, useMedia } from '../lib/hooks';
+import { verseKeys } from '../lib/a11y';
 
 export function ParallelView() {
   const { prefs, setPrefs, pos, sel, select, go, flash, translationsVersion } = useApp();
@@ -32,10 +33,11 @@ export function ParallelView() {
 
   return (
     <div className="parallel" ref={root}>
+      <h1 className="sr-only">{book.name} {pos.c} in parallel translations</h1>
       <table>
         <thead>
           <tr>
-            <th className="num" style={{ width: 52 }} />
+            <th className="num" style={{ width: 52 }}><span className="sr-only">Verse</span></th>
             {ids.map((id, i) => (
               <th key={i}>
                 <div className="row">
@@ -57,7 +59,7 @@ export function ParallelView() {
             </tr>
           )}
           {Array.from({ length: n }, (_, v) => (
-            <tr key={v} data-v={v + 1} className={`${sel === v + 1 ? 'sel' : ''} ${marks.hl[v + 1] ? 'hl hl-' + marks.hl[v + 1] : ''}`} onClick={() => select(sel === v + 1 ? null : v + 1)}>
+            <tr key={v} data-v={v + 1} className={`${sel === v + 1 ? 'sel' : ''} ${marks.hl[v + 1] ? 'hl hl-' + marks.hl[v + 1] : ''}`} tabIndex={(sel ?? 1) === v + 1 ? 0 : -1} aria-selected={sel === v + 1} onClick={() => select(sel === v + 1 ? null : v + 1)} onKeyDown={verseKeys(v + 1, n, sel === v + 1, select)}>
               <td className="num">
                 {marks.bm.has(v + 1) && <span className="bm-glyph" title="Bookmarked" />}
                 {marks.notes.has(v + 1) && <button className="note-mark" title="Show notes" onClick={(e) => { e.stopPropagation(); select(v + 1); setNotebook({ open: true, tab: 'verse' }); }}>✎</button>}
