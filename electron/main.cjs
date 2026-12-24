@@ -8,7 +8,7 @@ protocol.registerSchemesAsPrivileged([
   { scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true } },
 ]);
 
-const CSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'";
+const CSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'";
 const DIST = path.join(__dirname, '..', 'dist');
 
 function createWindow() {
@@ -31,6 +31,14 @@ function createWindow() {
     if (/^https?:\/\//.test(url)) shell.openExternal(url);
     return { action: 'deny' };
   });
+  // Never let the app window itself leave the app: outside pages go to the browser instead.
+  const appOrigin = (u) => { try { return new URL(u).origin; } catch { return ''; } };
+  win.webContents.on('will-navigate', (e, url) => {
+    if (appOrigin(url) === appOrigin(win.webContents.getURL())) return;
+    e.preventDefault();
+    if (/^https?:\/\//.test(url)) shell.openExternal(url);
+  });
+  win.webContents.on('will-attach-webview', (e) => e.preventDefault());
   const devUrl = process.env.VITE_DEV_SERVER_URL;
   if (devUrl) win.loadURL(devUrl);
   else win.loadURL('app://bundle/index.html');
@@ -40,7 +48,7 @@ app.whenReady().then(() => {
   protocol.handle('app', (req) => {
     const { pathname } = new URL(req.url);
     const file = path.normalize(path.join(DIST, decodeURIComponent(pathname)));
-    if (!file.startsWith(DIST)) return new Response('Forbidden', { status: 403 });
+    if (file !== DIST && !file.startsWith(DIST + path.sep)) return new Response('Forbidden', { status: 403 });
     return net.fetch(pathToFileURL(file).toString()).then((res) => {
       if (!file.endsWith('.html')) return res;
       const headers = new Headers(res.headers);
