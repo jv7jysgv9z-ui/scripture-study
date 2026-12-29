@@ -38,7 +38,7 @@ jobs:
         shell: bash
         run: echo "v=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
       # Installers go to a GitHub Release (Actions artifact storage is limited on private repos).
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v3
         with:
           tag_name: v${{ steps.ver.outputs.v }}
           name: Scripture Study v${{ steps.ver.outputs.v }}
