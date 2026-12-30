@@ -45,6 +45,7 @@ const GROUPS: { id: string; name: string; blurb: string; test: (f: string) => bo
   { id: 'interlinear', name: 'Hebrew & Greek interlinear', blurb: 'Deep Study words and Strong’s numbers for every verse', test: (f) => f.startsWith('interlinear/') },
   { id: 'wordstudy', name: 'Word studies', blurb: 'Full reports for every Hebrew and Greek word', test: (f) => f.startsWith('wordstudy/') },
   { id: 'web', name: 'Scripture Web', blurb: 'All 300,563 cross-reference links for the Explorer and Timeline', test: (f) => f === 'xref-graph.bin' },
+  { id: 'maps', name: 'Bible maps', blurb: 'Places, coastlines and terrain for the Map panel', test: (f) => f.startsWith('maps/') },
   { id: 'dictionaries', name: 'Bible dictionaries', blurb: 'Easton, Smith and Hitchcock', test: (f) => f.startsWith('dictionaries/') },
   { id: 'c-mhc', name: 'Matthew Henry commentary', blurb: '', test: (f) => f.startsWith('commentaries/mhc/') },
   { id: 'c-jfb', name: 'Jamieson-Fausset-Brown commentary', blurb: '', test: (f) => f.startsWith('commentaries/jfb/') },

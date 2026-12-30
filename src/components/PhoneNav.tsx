@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { THEMES } from '../themes';
 import { useApp, type Layout } from '../state';
 import { setNotebook, useNotebook } from '../lib/userdata';
+import { setMapOpen, useMapOpen } from '../lib/maps';
 
 const TABS: [Layout, string, string][] = [
   ['reader', 'Read', '¶'],
@@ -14,8 +15,9 @@ const TABS: [Layout, string, string][] = [
 export function PhoneNav({ onHome }: { onHome: () => void }) {
   const { prefs, setPrefs, openSettings, openSearch, sel } = useApp();
   const notebook = useNotebook();
+  const mapOpen = useMapOpen();
   const [more, setMore] = useState(false);
-  const toolOpen = notebook.open || !!prefs.library;
+  const toolOpen = notebook.open || !!prefs.library || mapOpen;
   useEffect(() => {
     if (!more) return;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMore(false);
@@ -26,7 +28,7 @@ export function PhoneNav({ onHome }: { onHome: () => void }) {
   const pick = (layout: Layout) => {
     setMore(false);
     // Leaving a tool sheet open over another layout hides the text, so close it on switch.
-    if (toolOpen) { setNotebook({ open: false }); setPrefs({ library: '', layout }); } else setPrefs({ layout });
+    if (toolOpen) { setNotebook({ open: false }); setMapOpen(false); setPrefs({ library: '', layout }); } else setPrefs({ layout });
   };
   const run = (f: () => void) => () => { setMore(false); f(); };
   const openLibrary = (tab: 'commentary' | 'dictionary') => { setNotebook({ open: false }); setPrefs({ library: prefs.library === tab ? '' : tab }); };
@@ -45,6 +47,9 @@ export function PhoneNav({ onHome }: { onHome: () => void }) {
             </button>
             <button role="menuitem" className={prefs.library === 'dictionary' && !notebook.open ? 'on' : ''} onClick={run(() => openLibrary('dictionary'))}>
               <span className="mi">Aa</span> Bible dictionary
+            </button>
+            <button role="menuitem" className={mapOpen && !notebook.open && !prefs.library ? 'on' : ''} onClick={run(() => { const on = mapOpen && !notebook.open && !prefs.library; if (!on) { setNotebook({ open: false }); setPrefs({ library: '' }); } setMapOpen(!on); })}>
+              <span className="mi">⌖</span> Map <span className="muted small">places in this chapter</span>
             </button>
             {showsRefs && (
               <button role="menuitem" className={prefs.readerXrefs ? 'on' : ''} onClick={run(() => setPrefs({ readerXrefs: !prefs.readerXrefs }))}>
