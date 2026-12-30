@@ -3,6 +3,7 @@ const { app, BrowserWindow, protocol, net, ipcMain, shell } = require('electron'
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { initUpdater } = require('./updater.cjs');
+const { initPrint } = require('./print.cjs');
 
 protocol.registerSchemesAsPrivileged([
   { scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true } },
@@ -70,6 +71,7 @@ app.whenReady().then(() => {
   });
 
   initUpdater();
+  initPrint();
   createWindow();
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();

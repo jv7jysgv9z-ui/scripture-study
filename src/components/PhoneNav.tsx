@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { THEMES } from '../themes';
 import { useApp, type Layout } from '../state';
 import { setNotebook, useNotebook } from '../lib/userdata';
+import { openPrint } from '../lib/print';
 
 const TABS: [Layout, string, string][] = [
   ['reader', 'Read', '¶'],
@@ -52,6 +53,7 @@ export function PhoneNav({ onHome }: { onHome: () => void }) {
               </button>
             )}
             <button role="menuitem" onClick={run(() => openSearch())}><span className="mi">⌕</span> Search</button>
+            <button role="menuitem" onClick={run(() => openPrint())}><span className="mi">⎙</span> Print or PDF <span className="muted small">passages, notes, outlines</span></button>
             <label className="more-theme">
               <span className="mi">◐</span> Theme
               <select className="input" value={prefs.theme} onChange={(e) => setPrefs({ theme: e.target.value })}>
