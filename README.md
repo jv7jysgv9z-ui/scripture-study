@@ -18,7 +18,7 @@ A Bible study app built with React: a desktop app (Windows, macOS, Linux, via El
 - **Listen** (`L` or the 🔊 Listen button under the chapter title): the chapter is read aloud with your device's built-in voices, highlighting each verse as it is read and moving on to the next chapter. Pause, skip a verse, click a verse to jump to it, and pick the voice and speed. Works offline; the voices available depend on your computer or phone
 - **Search**: words, exact phrase or any word, scoped to the whole Bible, a testament, or one book. Type a reference (`John 3:16`) to jump there, or a Strong's number (`G26`, `H7225`) to find every place that Hebrew/Greek word is used. Greek/Hebrew words (`agape`, `λόγος`) and English words (`love`) also list matching word studies
 - **8 themes**: Daylight, Dusk, Parchment, Midnight (OLED black), High Contrast, Glacier, Olive Grove, Royal
-- Text size, serif/sans, paragraph or verse-per-line, keyboard shortcuts (`←`/`→` chapters, `Ctrl+K` search, `1`–`4` layouts, `C` commentary, `D` dictionary, `S` split screen, `M` map)
+- Text size, serif/sans, paragraph or verse-per-line, keyboard shortcuts (`←`/`→` chapters, `Ctrl+K` search, `1`–`4` layouts, `C` commentary, `D` dictionary, `S` split screen, `M` map, `T` topics, `L` listen, `G` passage guide, `Ctrl+P` print)
 
 ## Get the app
 

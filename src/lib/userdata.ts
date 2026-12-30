@@ -453,7 +453,7 @@ export function restoreSnapshot(d: UserData) {
 }
 
 // ---------- account sync ----------
-export type SyncedPart = 'highlight' | 'note' | 'bookmark' | 'outline';
+export type SyncedPart = 'highlight' | 'note' | 'bookmark' | 'outline' | 'plan';
 /** Records of one part, by id, in the plain form that is synced. */
 export function syncList(part: SyncedPart): Map<string, { data: unknown; updated?: number }> {
   const m = new Map<string, { data: unknown; updated?: number }>();
@@ -462,12 +462,19 @@ export function syncList(part: SyncedPart): Map<string, { data: unknown; updated
   if (part === 'note') for (const n of d.notes) m.set(n.id, { data: n, updated: n.updated });
   if (part === 'outline') for (const o of d.outlines) m.set(o.id, { data: o, updated: o.updated });
   if (part === 'bookmark') for (const b of d.bookmarks) m.set(String(b.key), { data: { label: b.label, created: b.created } });
+  if (part === 'plan') for (const p of d.plans) m.set(p.id, { data: p, updated: p.updated });
   return m;
 }
 /** Apply records that came from another device (data null = deleted there). Invalid records are ignored. */
 export function applySynced(part: SyncedPart, changes: { id: string; data: unknown | null }[]) {
   if (!changes.length) return;
   update((d) => {
+    if (part === 'plan') {
+      // Merge reading by reading (planProgress.ts), so ticks made on two devices both survive.
+      const gone = new Set(changes.filter((c) => c.data == null).map((c) => c.id));
+      const incoming = normalizePlans(changes.filter((c) => c.data != null).map((c) => ({ ...(c.data as object), id: c.id })));
+      return { ...d, plans: mergePlans(d.plans.filter((p) => !gone.has(p.id)), incoming, {}) };
+    }
     if (part === 'highlight') {
       const highlights = { ...d.highlights };
       for (const { id, data } of changes) {

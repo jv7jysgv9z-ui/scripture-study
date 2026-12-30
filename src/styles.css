@@ -79,11 +79,15 @@ a { color: var(--accent); }
 .seg button:last-child { border-right: 0; }
 .seg button.on { background: var(--accent); color: var(--accent-contrast); }
 .nav-input { width: 170px; }
-@media (max-width: 1640px) { .brand-text { display: none; } }
+@media (max-width: 1800px) { .brand-text { display: none; } .nav-input { width: 120px; } }
+/* Typing a reference also works in Search (Ctrl+K), so the Go-to box can go on smaller screens. */
+@media (max-width: 1460px) { .topbar { gap: 6px; } .topbar .nav-input { display: none; } }
 @media (max-width: 1520px) { .nav-input { width: 120px; } .topbar select.input { max-width: 150px; } .brand-text { display: none; } }
-/* Narrower windows: the toolbar buttons drop their labels (icons + tooltips stay), then the layout names shorten. */
-@media (max-width: 1600px) { .topbar .tb-label { display: none; } }
-@media (max-width: 1280px) { .topbar .tb-long { display: none; } .topbar select.input { max-width: 120px; } .nav-input { width: 100px; } }
+/* Narrower windows (the toolbar grew with Map, Plans and Print): the toolbar buttons drop their labels (icons + tooltips stay), then the layout names shorten. */
+@media (max-width: 2100px) { .topbar .tb-label { display: none; } }
+/* The theme picker is also in Settings → Display, so it goes first when the toolbar runs out of room. */
+@media (max-width: 1600px) { .topbar .theme-select { display: none; } }
+@media (max-width: 1280px) { .topbar { gap: 6px; } .topbar .tb-long { display: none; } .topbar select.input { max-width: 110px; } .nav-input { width: 90px; } }
 .topbar select.input { max-width: 210px; text-overflow: ellipsis; }
 .topbar .theme-select { max-width: 130px; }
 .parallel th select.input { max-width: 100%; flex: 1; min-width: 0; }
@@ -609,11 +613,9 @@ body { overscroll-behavior: none; }
   .notebook { width: min(390px, 44vw); min-width: 0; }
   .notebook.wide { width: min(600px, 60vw); }
 }
-/* Two toolbar rows rather than a sideways-scrolling one. */
-@media (max-width: 900px) and (min-width: 761px) {
-  .topbar { flex-wrap: wrap; overflow: visible; row-gap: 6px; }
-  .topbar .grow { flex-basis: 0; }
-}
+/* When the buttons don't fit on one line (narrow windows, larger text), use two toolbar rows rather than a sideways-scrolling one that hides Settings. */
+.app:not(.phone) .topbar { flex-wrap: wrap; overflow: visible; row-gap: 6px; }
+.app:not(.phone) .topbar .grow { flex-basis: 0; }
 
 /* Keyboard focus: a clear ring on whatever the keyboard is on (mouse clicks don't show it). */
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

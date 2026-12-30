@@ -170,7 +170,7 @@ function Display() {
         </div>
       </div>
       <h3>Keyboard shortcuts</h3>
-      <p className="muted"><kbd>←</kbd> / <kbd>→</kbd> previous / next chapter · <kbd>Ctrl</kbd>+<kbd>K</kbd> or <kbd>/</kbd> search · <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> switch layout · <kbd>C</kbd> <kbd>D</kbd> <kbd>T</kbd> commentary, dictionary, topics · <kbd>Esc</kbd> close panel</p>
+      <p className="muted"><kbd>←</kbd> / <kbd>→</kbd> previous / next chapter · <kbd>Ctrl</kbd>+<kbd>K</kbd> or <kbd>/</kbd> search · <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> switch layout · <kbd>C</kbd> <kbd>D</kbd> <kbd>T</kbd> commentary, dictionary, topics · <kbd>M</kbd> map · <kbd>L</kbd> listen · <kbd>G</kbd> passage guide · <kbd>Ctrl</kbd>+<kbd>P</kbd> print · <kbd>Esc</kbd> close panel</p>
     </>
   );
 }
