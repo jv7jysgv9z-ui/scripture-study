@@ -4,6 +4,7 @@
 // A rolling set of daily snapshots guards against accidental loss.
 import { useSyncExternalStore } from 'react';
 import { BOOKS, formatRange, formatRef, splitKey } from './data';
+import { mergePlans, normalizePlans, type PlanProgress } from './planProgress';
 
 export const HL_COLORS = ['yellow', 'green', 'blue', 'pink', 'orange', 'purple'] as const;
 export type HlColor = (typeof HL_COLORS)[number];
@@ -57,9 +58,11 @@ export interface UserData {
   activeOutline: string | null;
   /** Deleted record ids with time, so a merge import does not bring them back */
   deleted: Record<string, number>;
+  /** Reading plans the user has started, with progress (see planProgress.ts) */
+  plans: PlanProgress[];
 }
 
-const empty = (): UserData => ({ version: 1, highlights: {}, notes: [], bookmarks: [], outlines: [], activeOutline: null, deleted: {} });
+const empty = (): UserData => ({ version: 1, highlights: {}, notes: [], bookmarks: [], outlines: [], activeOutline: null, deleted: {}, plans: [] });
 
 // ---------- persistence ----------
 const DB = 'scripture-study-userdata';
@@ -198,7 +201,7 @@ export async function listSnapshots() {
   return Promise.all(keys.map(async (k) => ({ date: k.slice(SNAP_PREFIX.length), data: normalize(await kv<unknown>('readonly', (s) => s.get(k))) })));
 }
 
-const hasData = (d: UserData) => d.notes.length + d.bookmarks.length + d.outlines.length + Object.keys(d.highlights).length > 0;
+const hasData = (d: UserData) => d.notes.length + d.bookmarks.length + d.outlines.length + d.plans.length + Object.keys(d.highlights).length > 0;
 
 function emit() { for (const l of listeners) l(); }
 function update(fn: (d: UserData) => UserData) {
@@ -211,6 +214,8 @@ function update(fn: (d: UserData) => UserData) {
   if (saveTimer) clearTimeout(saveTimer);
   saveTimer = setTimeout(persist, 30);
 }
+/** For feature modules that keep their records in the user data (reading plans). */
+export const updateUserData = (fn: (d: UserData) => UserData) => update(fn);
 const subscribe = (l: () => void) => { listeners.add(l); return () => listeners.delete(l); };
 
 export function useUserData(): UserData {
@@ -401,7 +406,7 @@ export function normalize(raw: unknown): UserData {
   const del = src.deleted && typeof src.deleted === 'object' ? (src.deleted as Record<string, unknown>) : {};
   for (const [k, v] of Object.entries(del)) if (num(v)) deleted[k] = num(v);
   const active = str(src.activeOutline);
-  return { version: 1, highlights, notes, bookmarks, outlines, activeOutline: outlines.some((o) => o.id === active) ? active : null, deleted };
+  return { version: 1, highlights, notes, bookmarks, outlines, activeOutline: outlines.some((o) => o.id === active) ? active : null, deleted, plans: normalizePlans(src.plans) };
 }
 
 export function isBackup(raw: unknown) {
@@ -433,6 +438,7 @@ export function mergeData(a: UserData, b: UserData): UserData {
     outlines,
     activeOutline: outlines.some((o) => o.id === a.activeOutline) ? a.activeOutline : null,
     deleted,
+    plans: mergePlans(a.plans, b.plans, deleted),
   };
 }
 

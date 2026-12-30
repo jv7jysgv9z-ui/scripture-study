@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { THEMES } from '../themes';
 import { useApp, type Layout } from '../state';
 import { setNotebook, useNotebook } from '../lib/userdata';
+import { setPlansPanel, usePlansPanel } from '../lib/plans';
+import { openPlans } from './PlansPanel';
 
 const TABS: [Layout, string, string][] = [
   ['reader', 'Read', '¶'],
@@ -14,8 +16,9 @@ const TABS: [Layout, string, string][] = [
 export function PhoneNav({ onHome }: { onHome: () => void }) {
   const { prefs, setPrefs, openSettings, openSearch, sel } = useApp();
   const notebook = useNotebook();
+  const plans = usePlansPanel();
   const [more, setMore] = useState(false);
-  const toolOpen = notebook.open || !!prefs.library;
+  const toolOpen = notebook.open || !!prefs.library || plans.open;
   useEffect(() => {
     if (!more) return;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMore(false);
@@ -26,7 +29,7 @@ export function PhoneNav({ onHome }: { onHome: () => void }) {
   const pick = (layout: Layout) => {
     setMore(false);
     // Leaving a tool sheet open over another layout hides the text, so close it on switch.
-    if (toolOpen) { setNotebook({ open: false }); setPrefs({ library: '', layout }); } else setPrefs({ layout });
+    if (toolOpen) { setNotebook({ open: false }); setPlansPanel({ open: false }); setPrefs({ library: '', layout }); } else setPrefs({ layout });
   };
   const run = (f: () => void) => () => { setMore(false); f(); };
   const openLibrary = (tab: 'commentary' | 'dictionary') => { setNotebook({ open: false }); setPrefs({ library: prefs.library === tab ? '' : tab }); };
@@ -51,6 +54,9 @@ export function PhoneNav({ onHome }: { onHome: () => void }) {
                 <span className="mi">⇄</span> Cross references <span className="muted small">{prefs.readerXrefs ? 'on' : 'off'}{prefs.readerXrefs && !sel ? ' · tap a verse' : ''}</span>
               </button>
             )}
+            <button role="menuitem" className={plans.open && !notebook.open && !prefs.library ? 'on' : ''} onClick={run(() => (plans.open ? setPlansPanel({ open: false }) : openPlans(setPrefs)))}>
+              <span className="mi">☷</span> Reading plans <span className="muted small">Bible in a year and more</span>
+            </button>
             <button role="menuitem" onClick={run(() => openSearch())}><span className="mi">⌕</span> Search</button>
             <label className="more-theme">
               <span className="mi">◐</span> Theme
