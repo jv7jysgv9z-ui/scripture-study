@@ -113,7 +113,7 @@ export default function App() {
       }
       else if (e.key === 's') setPrefs({ split: !prefs.split });
       else if (e.key === 'm') toggleMap();
-      else if (e.key === 'c' || e.key === 'd') { const tab = e.key === 'c' ? 'commentary' : 'dictionary'; const next = prefs.library === tab ? '' : tab; if (next) setNotebook({ open: false }); setPrefs({ library: next }); }
+      else if (e.key === 'c' || e.key === 'd' || e.key === 't') { const tab = e.key === 'c' ? 'commentary' : e.key === 'd' ? 'dictionary' : 'topics'; const next = prefs.library === tab ? '' : tab; if (next) setNotebook({ open: false }); setPrefs({ library: next }); }
       else if (['1', '2', '3', '4'].includes(e.key)) setPrefs({ layout: (['reader', 'study', 'parallel', 'web'] as Layout[])[Number(e.key) - 1] });
     };
     window.addEventListener('keydown', onKey);

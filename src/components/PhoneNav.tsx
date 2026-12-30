@@ -31,7 +31,7 @@ export function PhoneNav({ onHome }: { onHome: () => void }) {
     if (toolOpen) { setNotebook({ open: false }); setMapOpen(false); setPrefs({ library: '', layout }); } else setPrefs({ layout });
   };
   const run = (f: () => void) => () => { setMore(false); f(); };
-  const openLibrary = (tab: 'commentary' | 'dictionary') => { setNotebook({ open: false }); setPrefs({ library: prefs.library === tab ? '' : tab }); };
+  const openLibrary = (tab: 'commentary' | 'dictionary' | 'topics') => { setNotebook({ open: false }); setPrefs({ library: prefs.library === tab ? '' : tab }); };
   const showsRefs = prefs.layout === 'reader' || prefs.layout === 'parallel';
 
   return (
@@ -50,6 +50,9 @@ export function PhoneNav({ onHome }: { onHome: () => void }) {
             </button>
             <button role="menuitem" className={mapOpen && !notebook.open && !prefs.library ? 'on' : ''} onClick={run(() => { const on = mapOpen && !notebook.open && !prefs.library; if (!on) { setNotebook({ open: false }); setPrefs({ library: '' }); } setMapOpen(!on); })}>
               <span className="mi">⌖</span> Map <span className="muted small">places in this chapter</span>
+            </button>
+            <button role="menuitem" className={prefs.library === 'topics' && !notebook.open ? 'on' : ''} onClick={run(() => openLibrary('topics'))}>
+              <span className="mi">#</span> Topical Bible <span className="muted small">verses by subject</span>
             </button>
             {showsRefs && (
               <button role="menuitem" className={prefs.readerXrefs ? 'on' : ''} onClick={run(() => setPrefs({ readerXrefs: !prefs.readerXrefs }))}>
