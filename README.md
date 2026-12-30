@@ -8,7 +8,8 @@ A Bible study app built with React: a desktop app (Windows, macOS, Linux, via El
 - **Parallel**: compare 2–4 translations verse by verse
 - **Split screen** (`S` or the ◫ button): a second pane beside any layout showing a Bible text, parallel translations, a commentary or the dictionary. Linked, it follows the main passage; unlinked, it has its own book and chapter. Drag the divider to resize.
 - **Scripture Web**: every cross reference in the Bible as an arc diagram. *Explorer*: click a verse (or a whole chapter) to light up its links across the Bible, hover an arc to preview the other verse, click it to follow the thread. *Timeline*: watch all 300,563 links appear in the order the books were written, with traditional or critical-scholarship dates
-- **Notebook**: highlight verses in six colors, write verse notes, tag and bookmark verses, and build sermon/study outlines. Everything stays on your computer and can be exported to (and restored from) a JSON backup
+- **Notebook**: highlight verses in six colors, write verse notes, tag and bookmark verses, and build sermon/study outlines. Everything is saved on your device and can be exported to (and restored from) a JSON backup
+- **Optional account and sync**: sign in with just your email (Settings → Account) to keep highlights, notes, bookmarks and outlines the same on your computer, phone and tablet. No account is needed to use the app. See [docs/SYNC.md](docs/SYNC.md)
 - **Word studies**: a full report for any Hebrew or Greek word: Strong's definition and derivation, how it is translated (renderings grouped and counted), grammatical forms and spellings, a by-book distribution chart (count or per 1,000 words), related words (root, derived words, words often found with it), and every occurrence with the verse text. Filter the verses by book, rendering or form. Open it from the interlinear ("Word study" button, or double-click a word) or from search
 - **Commentaries** (all public domain): Matthew Henry, John Gill, Jamieson-Fausset-Brown, Adam Clarke, Keil & Delitzsch (OT). The panel follows the chapter you're reading and jumps to the comment on the verse you click
 - **Bible dictionaries**: Easton's, Smith's and Hitchcock's Bible Names. Double-click any word in the text to look it up; select a verse to see the names and subjects in it
@@ -57,7 +58,7 @@ The latest release has no Mac installer yet. Until it does, the easiest option i
 
 - **Offline**: the core Bible texts (KJV, ASV, BSB), cross references and Strong's work offline right away. To keep the other translations, commentaries, word studies, dictionaries and Scripture Web offline on a phone or in the browser, go to **Settings → Offline** and download the sections you want. The desktop app has everything built in.
 - **ESV**: paste your free key from [api.esv.org](https://api.esv.org/) in **Settings → Translations**. Do this once on each device.
-- **Your notes and highlights** stay on the device where you made them. To move them to another device, use **Notebook → Backup** to save a backup file, then restore it on the other device.
+- **Your notes and highlights** are saved on the device where you made them. To have them on all your devices, sign in under **Settings → Account** with your email (optional). Or use **Notebook → Backup** to save a backup file and restore it on the other device.
 
 ## Translations
 

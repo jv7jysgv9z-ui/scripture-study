@@ -212,6 +212,7 @@ function update(fn: (d: UserData) => UserData) {
   saveTimer = setTimeout(persist, 30);
 }
 const subscribe = (l: () => void) => { listeners.add(l); return () => listeners.delete(l); };
+export const subscribeUserData = (l: () => void) => { const off = subscribe(l); return () => { off(); }; };
 
 export function useUserData(): UserData {
   return useSyncExternalStore(subscribe, () => state);
@@ -443,6 +444,53 @@ export function importBackup(raw: unknown, mode: 'merge' | 'replace') {
 }
 export function restoreSnapshot(d: UserData) {
   update(() => d);
+}
+
+// ---------- account sync ----------
+export type SyncedPart = 'highlight' | 'note' | 'bookmark' | 'outline';
+/** Records of one part, by id, in the plain form that is synced. */
+export function syncList(part: SyncedPart): Map<string, { data: unknown; updated?: number }> {
+  const m = new Map<string, { data: unknown; updated?: number }>();
+  const d = state;
+  if (part === 'highlight') for (const [k, c] of Object.entries(d.highlights)) m.set(k, { data: c });
+  if (part === 'note') for (const n of d.notes) m.set(n.id, { data: n, updated: n.updated });
+  if (part === 'outline') for (const o of d.outlines) m.set(o.id, { data: o, updated: o.updated });
+  if (part === 'bookmark') for (const b of d.bookmarks) m.set(String(b.key), { data: { label: b.label, created: b.created } });
+  return m;
+}
+/** Apply records that came from another device (data null = deleted there). Invalid records are ignored. */
+export function applySynced(part: SyncedPart, changes: { id: string; data: unknown | null }[]) {
+  if (!changes.length) return;
+  update((d) => {
+    if (part === 'highlight') {
+      const highlights = { ...d.highlights };
+      for (const { id, data } of changes) {
+        if (data == null) { delete highlights[id]; continue; }
+        const ok = normalize({ highlights: { [id]: data } }).highlights[id];
+        if (ok) highlights[id] = ok;
+      }
+      return { ...d, highlights };
+    }
+    if (part === 'bookmark') {
+      const m = new Map(d.bookmarks.map((b) => [String(b.key), b]));
+      for (const { id, data } of changes) {
+        if (data == null) { m.delete(id); continue; }
+        const ok = normalize({ bookmarks: [{ ...(data as object), key: Number(id) }] }).bookmarks[0];
+        if (ok) m.set(id, ok);
+      }
+      return { ...d, bookmarks: [...m.values()] };
+    }
+    const field = part === 'note' ? 'notes' : 'outlines';
+    const m = new Map<string, Note | Outline>((d[field] as (Note | Outline)[]).map((r) => [r.id, r]));
+    for (const { id, data } of changes) {
+      if (data == null) { m.delete(id); continue; }
+      const ok = (normalize({ [field]: [{ ...(data as object), id }] })[field] as (Note | Outline)[])[0];
+      if (ok) m.set(id, ok);
+    }
+    const next = { ...d, [field]: [...m.values()] } as UserData;
+    if (part === 'outline' && next.activeOutline && !m.has(next.activeOutline)) next.activeOutline = null;
+    return next;
+  });
 }
 
 // ---------- notebook panel UI state (shared across layouts) ----------
