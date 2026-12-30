@@ -28,6 +28,8 @@ import { MapPanel } from './components/MapPanel';
 import { toggleMap, useMapOpen } from './lib/maps';
 import { PrintDialog } from './components/PrintDialog';
 import { openPrint } from './lib/print';
+import { PlansPanel } from './components/PlansPanel';
+import { setPlansPanel, usePlansPanel } from './lib/plans';
 
 const DEFAULT_PREFS: Prefs = {
   theme: 'dark', layout: 'reader', tid: 'bsb', parallel: ['kjv', 'asv', 'bsb'],
@@ -50,6 +52,7 @@ export default function App() {
   const [tv, setTv] = useState(0);
   const notebook = useNotebook();
   const mapOpen = useMapOpen();
+  const plans = usePlansPanel();
   const [wordStack, setWordStack] = useState<string[]>([]);
   const [guideStack, setGuideStack] = useState<number[]>([]);
   const [dictQuery, setDictQuery] = useState({ q: '', n: 0 });
@@ -69,6 +72,8 @@ export default function App() {
   useEffect(() => saveSetting('pos', pos), [pos]);
   useEffect(() => saveSetting('pos2', pos2), [pos2]);
   useEffect(() => { if (!prefs.split) setActivePane('main'); }, [prefs.split]);
+  // Reading plans share the side slot with the notebook and library: opening either closes plans.
+  useEffect(() => { if (notebook.open || prefs.library) setPlansPanel({ open: false }); }, [notebook.open, prefs.library]);
 
   const go = useCallback((b: number, c: number, v?: number) => {
     setPos({ b, c: Math.min(Math.max(c, 1), BOOKS[b].chapters) });
@@ -147,7 +152,7 @@ export default function App() {
                 <div className="reader"><ChapterText tid={prefs.tid} /></div>
               )}
               {/* The notebook and library sheets have their own verse tools, and the bar would cover the little text left above them. */}
-              {!(prefs.layout === 'web' && prefs.webTab === 'timeline') && !notebook.open && !prefs.library && !mapOpen && <VerseActions />}
+              {!(prefs.layout === 'web' && prefs.webTab === 'timeline') && !notebook.open && !prefs.library && !mapOpen && !plans.open && <VerseActions />}
             </main>
             {/* Phone: at most one panel, as a sheet under the text. Tap the grip to make it taller. */}
             {(() => {
@@ -156,6 +161,7 @@ export default function App() {
               if (notebook.open) panel = <Notebook />;
               else if (prefs.library) panel = <LibraryPanel />;
               else if (mapOpen) panel = <MapPanel />;
+              else if (plans.open) panel = <PlansPanel />;
               else if (prefs.layout === 'study' && sel) {
                 tabs = (
                   <div className="sheet-tabs">
@@ -230,7 +236,7 @@ export default function App() {
               )}
             </main>
             {/* Tablet-width Deep Study (iPad portrait): interlinear and cross references share one column with tabs, and the notebook or library replaces it. */}
-            {prefs.layout === 'study' && tablet && !notebook.open && !prefs.library && (
+            {prefs.layout === 'study' && tablet && !notebook.open && !prefs.library && !plans.open && (
               <div className="side side-stack">
                 <div className="sheet-tabs">
                   <div className="seg">
@@ -243,7 +249,7 @@ export default function App() {
             )}
             {prefs.layout === 'study' && !tablet && <StudyPanel />}
             {/* The notebook or the commentary/dictionary panel takes the cross-reference slot in Deep Study and Parallel so the text keeps room. */}
-            {(prefs.layout === 'reader' || (!notebook.open && !prefs.library)) && ((prefs.layout === 'study' && !tablet) || (prefs.layout === 'reader' && prefs.readerXrefs) || (prefs.layout === 'parallel' && sel)) && (
+            {(prefs.layout === 'reader' || (!notebook.open && !prefs.library && !plans.open)) && ((prefs.layout === 'study' && !tablet) || (prefs.layout === 'reader' && prefs.readerXrefs) || (prefs.layout === 'parallel' && sel)) && (
               <XrefPanel onClose={prefs.layout === 'reader' ? () => setPrefs({ readerXrefs: false }) : prefs.layout === 'parallel' ? () => setSel(null) : undefined} />
             )}
             {notebook.open && <Notebook />}
@@ -258,6 +264,7 @@ export default function App() {
                 onClose={() => setGuideStack([])}
               />
             )}
+            {!notebook.open && !prefs.library && plans.open && <PlansPanel />}
             {wordStack.length > 0 && (
               <WordStudy
                 id={wordStack[wordStack.length - 1]}
