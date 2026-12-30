@@ -9,7 +9,7 @@ import { previewTid } from './XrefPanel';
 
 /** Floating toolbar for the selected verse: highlight, note, bookmark, add to outline, copy. Shown in every layout. */
 export function VerseActions() {
-  const { pos, sel, select, prefs, keysActive = true } = useApp();
+  const { pos, sel, select, prefs, openPassageGuide, keysActive = true } = useApp();
   const data = useUserData();
   const [copied, setCopied] = useState(false);
   const key = sel ? refKey(pos.b, pos.c, sel) : 0;
@@ -36,7 +36,7 @@ export function VerseActions() {
     setCopied(true);
   };
 
-  // Keyboard: N new note, B bookmark, H highlight (repeats cycle colors), 0 / Delete clears the highlight.
+  // Keyboard: G passage guide, N new note, B bookmark, H highlight (repeats cycle colors), 0 / Delete clears the highlight.
   useEffect(() => {
     if (!key || !keysActive) return;
     const onKey = (e: KeyboardEvent) => {
@@ -45,6 +45,7 @@ export function VerseActions() {
       const k = e.key.toLowerCase();
       if (k === 'n') { e.preventDefault(); newNote(); }
       else if (k === 'b') toggleBookmark(key);
+      else if (k === 'g') { e.preventDefault(); openPassageGuide(key); }
       else if (k === 'h') {
         const cur = getUserData().highlights[key];
         setHighlight(key, HL_COLORS[(cur ? HL_COLORS.indexOf(cur) + 1 : 0) % HL_COLORS.length]);
@@ -68,6 +69,7 @@ export function VerseActions() {
         {color && <button className="btn ghost small" onClick={() => setHighlight(key, null)} title="Remove highlight (0)">Clear</button>}
       </div>
       <span className="va-sep" />
+      <button className="btn ghost" onClick={() => openPassageGuide(key)} title="Everything on this verse in one report (G)" aria-label="Passage guide">❖<span className="va-label"> Guide</span></button>
       <button className="btn ghost" onClick={newNote} title="Add a note to this verse (N)">✎<span className="va-label"> Note</span></button>
       <button className={`btn ghost ${marked ? 'active' : ''}`} onClick={() => toggleBookmark(key)} title="Bookmark this verse (B)">
         <span className="bm-glyph" /><span className="va-label"> {marked ? 'Bookmarked' : 'Bookmark'}</span>

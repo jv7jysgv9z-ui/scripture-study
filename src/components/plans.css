@@ -1,0 +1,39 @@
+/* Reading plans panel (shares the side slot with the notebook and library). */
+.plans-panel { width: min(390px, 28vw); min-width: 300px; }
+@media (max-width: 1100px) { .plans-panel { width: min(390px, 44vw); min-width: 0; } }
+.plans-panel .plan-bar { padding: 8px 14px; border-bottom: 1px solid var(--border); }
+.plan-head h3 { margin: 0 0 2px; font-family: var(--serif); font-size: 19px; }
+.plan-meter { height: 8px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); overflow: hidden; margin-top: 10px; }
+.plan-meter span { display: block; height: 100%; background: var(--accent); transition: width .3s; }
+.plan-pct { margin-top: 4px; color: var(--muted); text-align: right; }
+.plan-note { display: flex; align-items: center; gap: 8px; margin: 12px 0 0; padding: 8px 10px; border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 8px; background: var(--bg); font-size: 13px; }
+.plan-note.ok { border-left-color: #3fb950; }
+.plan-day-card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius, 8px); padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.plan-day-card > .row { align-self: stretch; }
+.plan-day-card.big .plan-ref { font-size: 16px; }
+.plan-day-card.done { opacity: .75; }
+.plan-reading { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.plan-reading input, .plan-day input { width: 16px; height: 16px; accent-color: var(--accent); flex: none; margin: 0; }
+.plan-ref.here { font-weight: 700; }
+.plan-ref.here::after { content: ' ◂ reading'; font-weight: 400; font-size: 11px; color: var(--muted); }
+.plan-days { list-style: none; margin: 0; padding: 0; }
+.plan-day { display: flex; align-items: baseline; gap: 8px; padding: 6px 4px; border-bottom: 1px solid var(--border); font-size: 13px; }
+.plan-day input { align-self: center; }
+.plan-day.today { background: var(--surface-2); border-radius: 6px; }
+.plan-day.done .plan-day-refs { opacity: .55; }
+.plan-day-n { width: 2.6em; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; flex: none; }
+.plan-day-refs { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 2px 10px; }
+.plan-day-date { flex: none; white-space: nowrap; }
+.plan-settings { display: flex; flex-direction: column; gap: 8px; }
+.plan-field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); margin-top: 6px; }
+.plan-field.row { flex-direction: row; align-items: center; }
+.plan-num { width: 90px; }
+.plan-card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius, 8px); padding: 10px 12px; margin-top: 10px; display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
+.plan-card p { margin: 0; line-height: 1.45; }
+.plan-card .btn.primary { align-self: flex-start; }
+.plan-card .chips { margin: 0; }
+.plan-preview { color: var(--muted); font-style: italic; }
+.plan-books { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 2px 8px; max-height: 220px; overflow: auto; padding: 6px; border: 1px solid var(--border); border-radius: 8px; font-size: 12.5px; }
+.plan-book { display: flex; align-items: center; gap: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sheet .plans-panel { width: 100% !important; }
+.plans-panel .chip.on { background: var(--accent); color: var(--accent-contrast); border-color: var(--accent); }

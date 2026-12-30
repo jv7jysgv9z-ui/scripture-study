@@ -3,12 +3,13 @@ const { app, BrowserWindow, protocol, net, ipcMain, shell } = require('electron'
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { initUpdater } = require('./updater.cjs');
+const { initPrint } = require('./print.cjs');
 
 protocol.registerSchemesAsPrivileged([
   { scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true } },
 ]);
 
-const CSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'";
+const CSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'";
 const DIST = path.join(__dirname, '..', 'dist');
 
 function createWindow() {
@@ -70,6 +71,7 @@ app.whenReady().then(() => {
   });
 
   initUpdater();
+  initPrint();
   createWindow();
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();

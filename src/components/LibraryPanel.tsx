@@ -6,6 +6,8 @@ import { getVerse } from '../lib/translations';
 import { useApp } from '../state';
 import { previewTid } from './XrefPanel';
 import { pressable } from '../lib/a11y';
+import { TopicalView } from './TopicalView';
+import { findTopic, getTopicIndex, requestTopic } from '../lib/topics';
 
 /** Click handling for commentary/dictionary HTML: Bible references navigate, "see" links open the dictionary. */
 function useRichClicks() {
@@ -31,11 +33,12 @@ export function LibraryPanel() {
         <div className="seg">
           <button className={prefs.library === 'commentary' ? 'on' : ''} onClick={() => setPrefs({ library: 'commentary' })}>Commentary</button>
           <button className={prefs.library === 'dictionary' ? 'on' : ''} onClick={() => setPrefs({ library: 'dictionary' })}>Dictionary</button>
+          <button className={prefs.library === 'topics' ? 'on' : ''} onClick={() => setPrefs({ library: 'topics' })}>Topics</button>
         </div>
         <span className="grow" />
         <button className="btn ghost" onClick={() => setPrefs({ library: '' })} title="Close">✕</button>
       </header>
-      {prefs.library === 'commentary' ? <CommentaryView /> : <DictionaryView />}
+      {prefs.library === 'commentary' ? <CommentaryView /> : prefs.library === 'topics' ? <TopicalView /> : <DictionaryView />}
     </aside>
   );
 }
@@ -124,7 +127,8 @@ export function CommentaryView() {
 const DICT_ORDER = ['hitchcock', 'easton', 'smith'];
 
 export function DictionaryView() {
-  const { dictQuery, sel, pos, prefs } = useApp();
+  const { dictQuery, sel, pos, prefs, setPrefs } = useApp();
+  const { val: topicIdx } = useAsync(() => getTopicIndex(), []);
   const onClick = useRichClicks();
   const [q, setQ] = useState(dictQuery.q);
   const [open, setOpen] = useState<Headword | null>(null);
@@ -175,6 +179,11 @@ export function DictionaryView() {
         {idx && open ? (
           <article className="dict-entry">
             <h2>{open.label}</h2>
+            {topicIdx && findTopic(topicIdx, open.label) != null && (
+              <button className="btn small tp-link" onClick={() => { requestTopic(open.label); setPrefs({ library: 'topics' }); }}>
+                Verses on this topic (Nave's) →
+              </button>
+            )}
             {[...open.hits].sort((a, b) => DICT_ORDER.indexOf(a.dict) - DICT_ORDER.indexOf(b.dict)).map((h, i) => (
               <section key={i} className={h.dict === 'hitchcock' ? 'meaning' : ''}>
                 <h5>{h.dict === 'hitchcock' ? 'Name meaning (Hitchcock)' : dictName(h.dict)?.name ?? h.dict}{h.term !== open.label && h.dict !== 'hitchcock' ? ` · ${h.term}` : ''}</h5>

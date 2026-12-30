@@ -1,0 +1,14 @@
+[
+ {
+  "id": "naves",
+  "name": "Nave's Topical Bible",
+  "short": "Nave's",
+  "year": "1896",
+  "author": "Orville J. Nave",
+  "license": "Public Domain",
+  "source": "CrossWire SWORD module Nave 3.0 (from the CCEL edition)",
+  "topics": 5322,
+  "refs": 77909,
+  "bytes": 647717
+ }
+]

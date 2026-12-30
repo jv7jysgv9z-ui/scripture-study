@@ -12,7 +12,7 @@ export interface Prefs {
   readerXrefs: boolean;
   webTab?: 'explore' | 'timeline';
   /** Which tab of the commentary/dictionary panel is open ('' = closed). */
-  library: '' | 'commentary' | 'dictionary';
+  library: '' | 'commentary' | 'dictionary' | 'topics';
   commentary: string;
   /** Split screen: a second, independent pane beside the main one. */
   split: boolean;
@@ -26,7 +26,7 @@ export interface Prefs {
   splitCommentary: string;
   splitParallel: string[];
 }
-export type SplitView = 'reader' | 'parallel' | 'commentary' | 'dictionary';
+export type SplitView = 'reader' | 'parallel' | 'commentary' | 'dictionary' | 'topics';
 export interface Pos {
   b: number;
   c: number;
@@ -43,6 +43,8 @@ export interface Ctx {
   openSearch: (q?: string) => void;
   /** Open the word study report for a Strong's number (e.g. "G26"). */
   openWordStudy: (id: string) => void;
+  /** Open the passage guide (everything on one verse) for a refKey. */
+  openPassageGuide: (key: number) => void;
   translationsVersion: number;
   /** Open the dictionary panel at a word or name. */
   openDictionary: (term: string) => void;

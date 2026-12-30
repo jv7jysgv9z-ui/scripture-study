@@ -17,6 +17,7 @@ import { VerseActions } from './components/VerseActions';
 import { setNotebook, useNotebook } from './lib/userdata';
 import { WebView } from './components/WebView';
 import { WordStudy } from './components/WordStudy';
+import { PassageGuide } from './components/PassageGuide';
 import { LibraryPanel } from './components/LibraryPanel';
 import { PhoneNav } from './components/PhoneNav';
 import { UpdateBanner } from './components/UpdateBanner';
@@ -25,6 +26,10 @@ import { PHONE_QUERY, TABLET_QUERY, useMedia } from './lib/hooks';
 import { SplitDivider, SplitPane } from './components/SplitPane';
 import { MapPanel } from './components/MapPanel';
 import { toggleMap, useMapOpen } from './lib/maps';
+import { PrintDialog } from './components/PrintDialog';
+import { openPrint } from './lib/print';
+import { PlansPanel } from './components/PlansPanel';
+import { setPlansPanel, usePlansPanel } from './lib/plans';
 
 const DEFAULT_PREFS: Prefs = {
   theme: 'dark', layout: 'reader', tid: 'bsb', parallel: ['kjv', 'asv', 'bsb'],
@@ -47,7 +52,9 @@ export default function App() {
   const [tv, setTv] = useState(0);
   const notebook = useNotebook();
   const mapOpen = useMapOpen();
+  const plans = usePlansPanel();
   const [wordStack, setWordStack] = useState<string[]>([]);
+  const [guideStack, setGuideStack] = useState<number[]>([]);
   const [dictQuery, setDictQuery] = useState({ q: '', n: 0 });
   const phone = useMedia(PHONE_QUERY);
   const tablet = useMedia(TABLET_QUERY);
@@ -65,6 +72,8 @@ export default function App() {
   useEffect(() => saveSetting('pos', pos), [pos]);
   useEffect(() => saveSetting('pos2', pos2), [pos2]);
   useEffect(() => { if (!prefs.split) setActivePane('main'); }, [prefs.split]);
+  // Reading plans share the side slot with the notebook and library: opening either closes plans.
+  useEffect(() => { if (notebook.open || prefs.library) setPlansPanel({ open: false }); }, [notebook.open, prefs.library]);
 
   const go = useCallback((b: number, c: number, v?: number) => {
     setPos({ b, c: Math.min(Math.max(c, 1), BOOKS[b].chapters) });
@@ -73,6 +82,7 @@ export default function App() {
   }, []);
   const openSearch = useCallback((q = '') => setSearch((s) => ({ open: true, q, n: s.n + 1 })), []);
   const openWordStudy = useCallback((id: string) => setWordStack((st) => (st[st.length - 1] === id ? st : [...st, id])), []);
+  const openPassageGuide = useCallback((k: number) => setGuideStack((st) => (st[st.length - 1] === k ? st : [...st, k])), []);
   const openDictionary = useCallback((q: string) => {
     setDictQuery((d) => ({ q, n: d.n + 1 }));
     // If the split pane already shows the dictionary, look the word up there instead of opening the side panel.
@@ -89,19 +99,22 @@ export default function App() {
     openSettings: () => setSettingsOpen(true),
     openSearch,
     openWordStudy,
+    openPassageGuide,
     translationsVersion: tv,
     openDictionary,
     dictQuery,
     keysActive: !prefs.split || prefs.splitLinked || activePane === 'main',
-  }), [prefs, setPrefs, pos, sel, flash, go, openSearch, openWordStudy, tv, openDictionary, dictQuery, activePane]);
+  }), [prefs, setPrefs, pos, sel, flash, go, openSearch, openWordStudy, openPassageGuide, tv, openDictionary, dictQuery, activePane]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const typing = (e.target as HTMLElement)?.closest('input, select, textarea');
       if (screen === 'launcher') { if (e.key === 'Enter' && !typing) setScreen('app'); return; }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSearch(); return; }
-      if (e.key === 'Escape') { if (settingsOpen) setSettingsOpen(false); else if (wordStack.length) setWordStack([]); else if (search.open) setSearch((s) => ({ ...s, open: false })); else setSel(null); return; }
-      if (typing || settingsOpen || wordStack.length || e.ctrlKey || e.metaKey || e.altKey) return;
+      // Ctrl+P prints a clean page of the passage, notes or outline instead of the app's screen.
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p') { e.preventDefault(); openPrint(notebook.open && notebook.tab === 'outlines' && notebook.outline ? { kind: 'outline', outline: notebook.outline } : {}); return; }
+      if (e.key === 'Escape') { if (settingsOpen) setSettingsOpen(false); else if (wordStack.length) setWordStack([]); else if (guideStack.length) setGuideStack([]); else if (search.open) setSearch((s) => ({ ...s, open: false })); else setSel(null); return; }
+      if (typing || settingsOpen || wordStack.length || guideStack.length || e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === '/') { e.preventDefault(); openSearch(); }
       else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
         // In split screen with an unlinked pane, the arrows turn the page of whichever pane was clicked last.
@@ -113,12 +126,12 @@ export default function App() {
       }
       else if (e.key === 's') setPrefs({ split: !prefs.split });
       else if (e.key === 'm') toggleMap();
-      else if (e.key === 'c' || e.key === 'd') { const tab = e.key === 'c' ? 'commentary' : 'dictionary'; const next = prefs.library === tab ? '' : tab; if (next) setNotebook({ open: false }); setPrefs({ library: next }); }
+      else if (e.key === 'c' || e.key === 'd' || e.key === 't') { const tab = e.key === 'c' ? 'commentary' : e.key === 'd' ? 'dictionary' : 'topics'; const next = prefs.library === tab ? '' : tab; if (next) setNotebook({ open: false }); setPrefs({ library: next }); }
       else if (['1', '2', '3', '4'].includes(e.key)) setPrefs({ layout: (['reader', 'study', 'parallel', 'web'] as Layout[])[Number(e.key) - 1] });
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [screen, pos, pos2, go, openSearch, settingsOpen, search.open, setPrefs, wordStack.length, prefs.library, prefs.split, prefs.splitLinked, activePane]);
+  }, [screen, pos, pos2, go, openSearch, settingsOpen, search.open, setPrefs, wordStack.length, guideStack.length, prefs.library, prefs.split, prefs.splitLinked, activePane, notebook]);
 
   return (
     <AppCtx.Provider value={ctx}>
@@ -139,7 +152,7 @@ export default function App() {
                 <div className="reader"><ChapterText tid={prefs.tid} /></div>
               )}
               {/* The notebook and library sheets have their own verse tools, and the bar would cover the little text left above them. */}
-              {!(prefs.layout === 'web' && prefs.webTab === 'timeline') && !notebook.open && !prefs.library && !mapOpen && <VerseActions />}
+              {!(prefs.layout === 'web' && prefs.webTab === 'timeline') && !notebook.open && !prefs.library && !mapOpen && !plans.open && <VerseActions />}
             </main>
             {/* Phone: at most one panel, as a sheet under the text. Tap the grip to make it taller. */}
             {(() => {
@@ -148,6 +161,7 @@ export default function App() {
               if (notebook.open) panel = <Notebook />;
               else if (prefs.library) panel = <LibraryPanel />;
               else if (mapOpen) panel = <MapPanel />;
+              else if (plans.open) panel = <PlansPanel />;
               else if (prefs.layout === 'study' && sel) {
                 tabs = (
                   <div className="sheet-tabs">
@@ -172,6 +186,15 @@ export default function App() {
                 </div>
               );
             })()}
+            {guideStack.length > 0 && (
+              <PassageGuide
+                vkey={guideStack[guideStack.length - 1]}
+                canBack={guideStack.length > 1}
+                onBack={() => setGuideStack((st) => st.slice(0, -1))}
+                onOpen={openPassageGuide}
+                onClose={() => setGuideStack([])}
+              />
+            )}
             {wordStack.length > 0 && (
               <WordStudy
                 id={wordStack[wordStack.length - 1]}
@@ -213,7 +236,7 @@ export default function App() {
               )}
             </main>
             {/* Tablet-width Deep Study (iPad portrait): interlinear and cross references share one column with tabs, and the notebook or library replaces it. */}
-            {prefs.layout === 'study' && tablet && !notebook.open && !prefs.library && (
+            {prefs.layout === 'study' && tablet && !notebook.open && !prefs.library && !plans.open && (
               <div className="side side-stack">
                 <div className="sheet-tabs">
                   <div className="seg">
@@ -226,12 +249,22 @@ export default function App() {
             )}
             {prefs.layout === 'study' && !tablet && <StudyPanel />}
             {/* The notebook or the commentary/dictionary panel takes the cross-reference slot in Deep Study and Parallel so the text keeps room. */}
-            {(prefs.layout === 'reader' || (!notebook.open && !prefs.library)) && ((prefs.layout === 'study' && !tablet) || (prefs.layout === 'reader' && prefs.readerXrefs) || (prefs.layout === 'parallel' && sel)) && (
+            {(prefs.layout === 'reader' || (!notebook.open && !prefs.library && !plans.open)) && ((prefs.layout === 'study' && !tablet) || (prefs.layout === 'reader' && prefs.readerXrefs) || (prefs.layout === 'parallel' && sel)) && (
               <XrefPanel onClose={prefs.layout === 'reader' ? () => setPrefs({ readerXrefs: false }) : prefs.layout === 'parallel' ? () => setSel(null) : undefined} />
             )}
             {notebook.open && <Notebook />}
             {!notebook.open && prefs.library && <LibraryPanel />}
             {mapOpen && <MapPanel />}
+            {guideStack.length > 0 && (
+              <PassageGuide
+                vkey={guideStack[guideStack.length - 1]}
+                canBack={guideStack.length > 1}
+                onBack={() => setGuideStack((st) => st.slice(0, -1))}
+                onOpen={openPassageGuide}
+                onClose={() => setGuideStack([])}
+              />
+            )}
+            {!notebook.open && !prefs.library && plans.open && <PlansPanel />}
             {wordStack.length > 0 && (
               <WordStudy
                 id={wordStack[wordStack.length - 1]}
@@ -247,6 +280,7 @@ export default function App() {
       )}
       <UpdateBanner />
       <WebUpdateBanner />
+      <PrintDialog />
       {settingsOpen && <Settings onClose={() => setSettingsOpen(false)} onTranslationsChanged={() => setTv((n) => n + 1)} />}
     </AppCtx.Provider>
   );

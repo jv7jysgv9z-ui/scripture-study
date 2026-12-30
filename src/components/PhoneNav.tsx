@@ -3,6 +3,9 @@ import { THEMES } from '../themes';
 import { useApp, type Layout } from '../state';
 import { setNotebook, useNotebook } from '../lib/userdata';
 import { setMapOpen, useMapOpen } from '../lib/maps';
+import { openPrint } from '../lib/print';
+import { setPlansPanel, usePlansPanel } from '../lib/plans';
+import { openPlans } from './PlansPanel';
 
 const TABS: [Layout, string, string][] = [
   ['reader', 'Read', '¶'],
@@ -16,8 +19,9 @@ export function PhoneNav({ onHome }: { onHome: () => void }) {
   const { prefs, setPrefs, openSettings, openSearch, sel } = useApp();
   const notebook = useNotebook();
   const mapOpen = useMapOpen();
+  const plans = usePlansPanel();
   const [more, setMore] = useState(false);
-  const toolOpen = notebook.open || !!prefs.library || mapOpen;
+  const toolOpen = notebook.open || !!prefs.library || mapOpen || plans.open;
   useEffect(() => {
     if (!more) return;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMore(false);
@@ -28,10 +32,10 @@ export function PhoneNav({ onHome }: { onHome: () => void }) {
   const pick = (layout: Layout) => {
     setMore(false);
     // Leaving a tool sheet open over another layout hides the text, so close it on switch.
-    if (toolOpen) { setNotebook({ open: false }); setMapOpen(false); setPrefs({ library: '', layout }); } else setPrefs({ layout });
+    if (toolOpen) { setNotebook({ open: false }); setMapOpen(false); setPlansPanel({ open: false }); setPrefs({ library: '', layout }); } else setPrefs({ layout });
   };
   const run = (f: () => void) => () => { setMore(false); f(); };
-  const openLibrary = (tab: 'commentary' | 'dictionary') => { setNotebook({ open: false }); setPrefs({ library: prefs.library === tab ? '' : tab }); };
+  const openLibrary = (tab: 'commentary' | 'dictionary' | 'topics') => { setNotebook({ open: false }); setPrefs({ library: prefs.library === tab ? '' : tab }); };
   const showsRefs = prefs.layout === 'reader' || prefs.layout === 'parallel';
 
   return (
@@ -48,15 +52,22 @@ export function PhoneNav({ onHome }: { onHome: () => void }) {
             <button role="menuitem" className={prefs.library === 'dictionary' && !notebook.open ? 'on' : ''} onClick={run(() => openLibrary('dictionary'))}>
               <span className="mi">Aa</span> Bible dictionary
             </button>
-            <button role="menuitem" className={mapOpen && !notebook.open && !prefs.library ? 'on' : ''} onClick={run(() => { const on = mapOpen && !notebook.open && !prefs.library; if (!on) { setNotebook({ open: false }); setPrefs({ library: '' }); } setMapOpen(!on); })}>
+            <button role="menuitem" className={mapOpen && !notebook.open && !prefs.library ? 'on' : ''} onClick={run(() => { const on = mapOpen && !notebook.open && !prefs.library; if (!on) { setNotebook({ open: false }); setPlansPanel({ open: false }); setPrefs({ library: '' }); } setMapOpen(!on); })}>
               <span className="mi">⌖</span> Map <span className="muted small">places in this chapter</span>
+            </button>
+            <button role="menuitem" className={prefs.library === 'topics' && !notebook.open ? 'on' : ''} onClick={run(() => openLibrary('topics'))}>
+              <span className="mi">#</span> Topical Bible <span className="muted small">verses by subject</span>
             </button>
             {showsRefs && (
               <button role="menuitem" className={prefs.readerXrefs ? 'on' : ''} onClick={run(() => setPrefs({ readerXrefs: !prefs.readerXrefs }))}>
                 <span className="mi">⇄</span> Cross references <span className="muted small">{prefs.readerXrefs ? 'on' : 'off'}{prefs.readerXrefs && !sel ? ' · tap a verse' : ''}</span>
               </button>
             )}
+            <button role="menuitem" className={plans.open && !notebook.open && !prefs.library ? 'on' : ''} onClick={run(() => { if (plans.open) setPlansPanel({ open: false }); else { setMapOpen(false); openPlans(setPrefs); } })}>
+              <span className="mi">☷</span> Reading plans <span className="muted small">Bible in a year and more</span>
+            </button>
             <button role="menuitem" onClick={run(() => openSearch())}><span className="mi">⌕</span> Search</button>
+            <button role="menuitem" onClick={run(() => openPrint())}><span className="mi">⎙</span> Print or PDF <span className="muted small">passages, notes, outlines</span></button>
             <label className="more-theme">
               <span className="mi">◐</span> Theme
               <select className="input" value={prefs.theme} onChange={(e) => setPrefs({ theme: e.target.value })}>

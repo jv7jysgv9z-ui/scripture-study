@@ -371,6 +371,7 @@ declare global {
       esv: (endpoint: string, params: object, key: string) => Promise<any>;
       version?: () => Promise<string>;
       updates?: import('./updates').DesktopUpdates;
+      print?: import('./print').DesktopPrint;
     };
   }
 }

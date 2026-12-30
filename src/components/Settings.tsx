@@ -5,11 +5,12 @@ import { findBook } from '../lib/data';
 import { coverageNote, deleteModule, getEsvKey, listTranslations, parseModule, saveModule, setEsvKey, type ImportResult } from '../lib/translations';
 import { THEMES } from '../themes';
 import { useApp } from '../state';
+import { AccountPanel } from './AccountPanel';
 import { describeStatus, updatesApi, useAppVersion, useUpdateStatus } from '../lib/updates';
 
 export function Settings({ onClose, onTranslationsChanged }: { onClose: () => void; onTranslationsChanged: () => void }) {
-  const [tab, setTab] = useState<'translations' | 'display' | 'offline' | 'about'>('translations');
-  const tabs = isDesktop() ? (['translations', 'display', 'about'] as const) : (['translations', 'display', 'offline', 'about'] as const);
+  const [tab, setTab] = useState<'translations' | 'display' | 'offline' | 'account' | 'about'>('translations');
+  const tabs = isDesktop() ? (['translations', 'display', 'account', 'about'] as const) : (['translations', 'display', 'offline', 'account', 'about'] as const);
   const box = useRef<HTMLDivElement>(null);
   useFocusTrap(box);
   return (
@@ -28,6 +29,7 @@ export function Settings({ onClose, onTranslationsChanged }: { onClose: () => vo
           {tab === 'translations' && <Translations onChanged={onTranslationsChanged} />}
           {tab === 'display' && <Display />}
           {tab === 'offline' && <Offline />}
+          {tab === 'account' && <AccountPanel />}
           {tab === 'about' && <About />}
         </div>
       </div>
@@ -168,7 +170,7 @@ function Display() {
         </div>
       </div>
       <h3>Keyboard shortcuts</h3>
-      <p className="muted"><kbd>←</kbd> / <kbd>→</kbd> previous / next chapter · <kbd>Ctrl</kbd>+<kbd>K</kbd> or <kbd>/</kbd> search · <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> switch layout · <kbd>Esc</kbd> close panel</p>
+      <p className="muted"><kbd>←</kbd> / <kbd>→</kbd> previous / next chapter · <kbd>Ctrl</kbd>+<kbd>K</kbd> or <kbd>/</kbd> search · <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> switch layout · <kbd>C</kbd> <kbd>D</kbd> <kbd>T</kbd> commentary, dictionary, topics · <kbd>M</kbd> map · <kbd>L</kbd> listen · <kbd>G</kbd> passage guide · <kbd>Ctrl</kbd>+<kbd>P</kbd> print · <kbd>Esc</kbd> close panel</p>
     </>
   );
 }
@@ -184,6 +186,7 @@ function About() {
         <li>Cross references from <a href="https://www.openbible.info/labs/cross-references/" target="_blank" rel="noreferrer">OpenBible.info</a> (CC BY).</li>
         <li>Hebrew and Greek interlinear data created by <a href="https://STEPBible.github.io/STEPBible-Data" target="_blank" rel="noreferrer">STEPBible.org</a> based on work at Tyndale House Cambridge (CC BY 4.0). Reformatted for this app.</li>
         <li>Strong's Hebrew and Greek dictionaries (public domain), digital edition by <a href="https://github.com/openscriptures/strongs" target="_blank" rel="noreferrer">Open Scriptures</a> (CC BY-SA).</li>
+        <li>Nave's Topical Bible (Orville J. Nave, 1896), public domain, from the CrossWire SWORD module edition.</li>
         <li>ESV text, when enabled, from the ESV API, © Crossway. Used by permission.</li>
       </ul>
     </div>
@@ -260,7 +263,7 @@ function Offline() {
               {st.persisted === false && ' Add the app to your home screen so your phone keeps these files.'}
             </p>
           )}
-          <p className="muted small">Your notes, highlights and bookmarks are kept on this device only. Use Notebook → Backup to copy them to another device.</p>
+          <p className="muted small">Your notes, highlights and bookmarks are kept on this device. To have them on your other devices too, sign in under Settings → Account, or use Notebook → Backup.</p>
         </>
       )}
     </div>
