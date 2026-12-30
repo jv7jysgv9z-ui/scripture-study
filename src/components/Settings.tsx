@@ -5,11 +5,12 @@ import { findBook } from '../lib/data';
 import { coverageNote, deleteModule, getEsvKey, listTranslations, parseModule, saveModule, setEsvKey, type ImportResult } from '../lib/translations';
 import { THEMES } from '../themes';
 import { useApp } from '../state';
+import { AccountPanel } from './AccountPanel';
 import { describeStatus, updatesApi, useAppVersion, useUpdateStatus } from '../lib/updates';
 
 export function Settings({ onClose, onTranslationsChanged }: { onClose: () => void; onTranslationsChanged: () => void }) {
-  const [tab, setTab] = useState<'translations' | 'display' | 'offline' | 'about'>('translations');
-  const tabs = isDesktop() ? (['translations', 'display', 'about'] as const) : (['translations', 'display', 'offline', 'about'] as const);
+  const [tab, setTab] = useState<'translations' | 'display' | 'offline' | 'account' | 'about'>('translations');
+  const tabs = isDesktop() ? (['translations', 'display', 'account', 'about'] as const) : (['translations', 'display', 'offline', 'account', 'about'] as const);
   const box = useRef<HTMLDivElement>(null);
   useFocusTrap(box);
   return (
@@ -28,6 +29,7 @@ export function Settings({ onClose, onTranslationsChanged }: { onClose: () => vo
           {tab === 'translations' && <Translations onChanged={onTranslationsChanged} />}
           {tab === 'display' && <Display />}
           {tab === 'offline' && <Offline />}
+          {tab === 'account' && <AccountPanel />}
           {tab === 'about' && <About />}
         </div>
       </div>
@@ -261,7 +263,7 @@ function Offline() {
               {st.persisted === false && ' Add the app to your home screen so your phone keeps these files.'}
             </p>
           )}
-          <p className="muted small">Your notes, highlights and bookmarks are kept on this device only. Use Notebook → Backup to copy them to another device.</p>
+          <p className="muted small">Your notes, highlights and bookmarks are kept on this device. To have them on your other devices too, sign in under Settings → Account, or use Notebook → Backup.</p>
         </>
       )}
     </div>

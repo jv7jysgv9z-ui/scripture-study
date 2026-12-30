@@ -442,7 +442,7 @@ function BackupTab() {
 
   return (
     <>
-      <p className="muted">Everything is stored on this computer only. Export a backup file to keep it safe or move it to another computer.</p>
+      <p className="muted">Everything is stored on this device. To keep it the same on your other devices, sign in under <strong>Settings → Account</strong> (optional). A backup file is another way to keep it safe or move it.</p>
       <div className="stat-grid">
         <div><b>{sum.notes}</b><span>notes</span></div>
         <div><b>{sum.highlights}</b><span>highlights</span></div>
