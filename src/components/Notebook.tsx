@@ -11,6 +11,7 @@ import {
 } from '../lib/userdata';
 import { useApp } from '../state';
 import { previewTid } from './XrefPanel';
+import { openPrint } from '../lib/print';
 
 const TABS: [NotebookTab, string][] = [['verse', 'Verse'], ['notes', 'Notes'], ['marks', 'Marks'], ['outlines', 'Outlines'], ['backup', 'Backup']];
 
@@ -220,7 +221,10 @@ function NotesTab() {
           {tags.map(([t, n]) => <button key={t} className={`chip ${tag === t ? 'on' : ''}`} onClick={() => setTag(tag === t ? null : t)}>#{t} <span className="muted">{n}</span></button>)}
         </div>
       )}
-      <p className="muted small">{list.length} of {data.notes.length} notes</p>
+      <div className="row">
+        <p className="muted small grow">{list.length} of {data.notes.length} notes</p>
+        {data.notes.length > 0 && <button className="btn ghost small" onClick={() => openPrint({ kind: 'notes', tag: tag ?? undefined })}>⎙ Print / PDF</button>}
+      </div>
       {!data.notes.length && <p className="muted">Notes you write on any verse show up here. Select a verse and press <kbd>N</kbd> to start.</p>}
       {list.map((n) => {
         const b = splitKey(n.start).b;
@@ -261,7 +265,9 @@ function MarksTab() {
           <button key={c} className={`chip ${show === c ? 'on' : ''}`} onClick={() => setShow(c)}><span className={`hl-dot mini hl-${c}`} /> {HL_LABEL[c]} <span className="muted">{counts[c]}</span></button>
         ))}
       </div>
-      <div style={{ height: 10 }} />
+      <div className="row" style={{ justifyContent: 'flex-end', margin: '6px 0' }}>
+        {rows.length > 0 && <button className="btn ghost small" onClick={() => openPrint({ kind: 'marks', marks: show })}>⎙ Print / PDF</button>}
+      </div>
       {!rows.length && <p className="muted">{show === 'bookmarks' ? 'No bookmarks yet. Select a verse and press B.' : 'No highlights yet. Select a verse and pick a color, or press H.'}</p>}
       {rows.slice(0, limit).map((r) => <MarkRow key={r.k} k={r.k} color={r.color} label={r.label} />)}
       {rows.length > limit && <button className="btn" onClick={() => setLimit(limit + 100)}>Show more ({rows.length - limit} left)</button>}
@@ -382,6 +388,7 @@ function OutlineEditor({ o, data }: { o: Outline; data: UserData }) {
       </div>
       <div className="row wrap" style={{ marginTop: 16 }}>
         <button className="btn small" onClick={async () => { await navigator.clipboard?.writeText(outlineToMarkdown(o)).catch(() => {}); setCopied(true); setTimeout(() => setCopied(false), 1500); }}>{copied ? '✓ Copied' : 'Copy as text'}</button>
+        <button className="btn small" onClick={() => openPrint({ kind: 'outline', outline: o.id })}>Print / PDF</button>
         <button className="btn small" onClick={download}>Save as Markdown</button>
         <span className="grow" />
         {confirm ? (

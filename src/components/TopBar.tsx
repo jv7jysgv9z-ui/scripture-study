@@ -6,6 +6,7 @@ import { useApp, type Layout } from '../state';
 import { setNotebook, useNotebook } from '../lib/userdata';
 import { TABLET_QUERY, useMedia } from '../lib/hooks';
 import { setMapOpen, useMapOpen } from '../lib/maps';
+import { openPrint } from '../lib/print';
 
 export function TranslationSelect({ value, onChange, title, short }: { value: string; onChange: (id: string) => void; title?: string; short?: boolean }) {
   const { translationsVersion } = useApp();
@@ -94,6 +95,7 @@ export function TopBar({ onHome, phone }: { onHome: () => void; phone?: boolean 
       <button className={`btn ${prefs.library && !notebook.open ? 'active' : ''}`} onClick={() => { const on = !!prefs.library && !notebook.open; if (!on) setNotebook({ open: false }); setPrefs({ library: on ? '' : (prefs.library || 'commentary') }); }} title="Commentaries (C), Bible dictionaries (D) and topics (T)">❡<span className="tb-label"> Library</span></button>
       <button className={`btn ${mapOpen ? 'active' : ''}`} onClick={() => setMapOpen(!mapOpen)} title="Map of the places in this chapter (M)">⌖<span className="tb-label"> Map</span></button>
       <button className="btn" onClick={() => openSearch()} title="Search (Ctrl+K)">⌕<span className="tb-label"> Search</span></button>
+      <button className="btn" onClick={() => openPrint()} title="Print or save as PDF (Ctrl+P)" aria-label="Print or save as PDF">⎙</button>
       <select className="input theme-select" value={prefs.theme} onChange={(e) => setPrefs({ theme: e.target.value })} title="Theme" aria-label="Theme">
         {THEMES.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
       </select>

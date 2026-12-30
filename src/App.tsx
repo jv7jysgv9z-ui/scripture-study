@@ -25,6 +25,8 @@ import { PHONE_QUERY, TABLET_QUERY, useMedia } from './lib/hooks';
 import { SplitDivider, SplitPane } from './components/SplitPane';
 import { MapPanel } from './components/MapPanel';
 import { toggleMap, useMapOpen } from './lib/maps';
+import { PrintDialog } from './components/PrintDialog';
+import { openPrint } from './lib/print';
 
 const DEFAULT_PREFS: Prefs = {
   theme: 'dark', layout: 'reader', tid: 'bsb', parallel: ['kjv', 'asv', 'bsb'],
@@ -100,6 +102,8 @@ export default function App() {
       const typing = (e.target as HTMLElement)?.closest('input, select, textarea');
       if (screen === 'launcher') { if (e.key === 'Enter' && !typing) setScreen('app'); return; }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSearch(); return; }
+      // Ctrl+P prints a clean page of the passage, notes or outline instead of the app's screen.
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p') { e.preventDefault(); openPrint(notebook.open && notebook.tab === 'outlines' && notebook.outline ? { kind: 'outline', outline: notebook.outline } : {}); return; }
       if (e.key === 'Escape') { if (settingsOpen) setSettingsOpen(false); else if (wordStack.length) setWordStack([]); else if (search.open) setSearch((s) => ({ ...s, open: false })); else setSel(null); return; }
       if (typing || settingsOpen || wordStack.length || e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === '/') { e.preventDefault(); openSearch(); }
@@ -118,7 +122,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [screen, pos, pos2, go, openSearch, settingsOpen, search.open, setPrefs, wordStack.length, prefs.library, prefs.split, prefs.splitLinked, activePane]);
+  }, [screen, pos, pos2, go, openSearch, settingsOpen, search.open, setPrefs, wordStack.length, prefs.library, prefs.split, prefs.splitLinked, activePane, notebook]);
 
   return (
     <AppCtx.Provider value={ctx}>
@@ -247,6 +251,7 @@ export default function App() {
       )}
       <UpdateBanner />
       <WebUpdateBanner />
+      <PrintDialog />
       {settingsOpen && <Settings onClose={() => setSettingsOpen(false)} onTranslationsChanged={() => setTv((n) => n + 1)} />}
     </AppCtx.Provider>
   );
