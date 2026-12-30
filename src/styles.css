@@ -485,7 +485,7 @@ body { overscroll-behavior: none; }
 .phone .page { padding: 18px 18px 96px; }
 .phone .chapter-title { font-size: 26px; }
 .phone .chapter-sub { margin-bottom: 14px; }
-.phone .verse:hover { background: none; }
+.phone .verse:not(.hl):hover { background: none; }
 .phone .verse.sel { background: var(--highlight); }
 
 /* Bottom tab bar and its "More" menu */

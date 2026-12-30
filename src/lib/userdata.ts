@@ -68,13 +68,21 @@ const KEY = 'data';
 const SNAP_PREFIX = 'snapshot-';
 const KEEP_SNAPSHOTS = 7;
 
+let dbPromise: Promise<IDBDatabase> | null = null;
+/** One shared connection, reopened if the browser closes it. */
 function openDb(): Promise<IDBDatabase> {
-  return new Promise((resolve, reject) => {
+  dbPromise ??= new Promise<IDBDatabase>((resolve, reject) => {
     const req = indexedDB.open(DB, 1);
     req.onupgradeneeded = () => req.result.createObjectStore(STORE);
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
+    req.onsuccess = () => {
+      const db = req.result;
+      db.onversionchange = () => { db.close(); dbPromise = null; };
+      db.onclose = () => { dbPromise = null; };
+      resolve(db);
+    };
+    req.onerror = () => { dbPromise = null; reject(req.error); };
   });
+  return dbPromise;
 }
 async function kv<T>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest<T>): Promise<T> {
   const db = await openDb();
@@ -90,32 +98,87 @@ let loaded = false;
 const listeners = new Set<() => void>();
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
 let lastError: string | null = null;
+/** When the in-memory data last changed in this window (ms). */
+let changedAt = 0;
+
+// Every change is written three ways so a highlight survives a quick close, a phone
+// killing the app in the background, and a second tab or window that is also open:
+// 1. a synchronous copy in localStorage (finished before the page can go away),
+// 2. IndexedDB, the main store, written straight after the change,
+// 3. a broadcast so other open tabs adopt the change instead of overwriting it later.
+const MIRROR = 'ss.userdata';
+const SAVED_AT = 'savedAt';
+const channel: BroadcastChannel | null = typeof BroadcastChannel === 'function' ? new BroadcastChannel('scripture-study-userdata') : null;
+
+function writeMirror() {
+  try { localStorage.setItem(MIRROR, JSON.stringify({ t: changedAt, data: state })); }
+  catch { /* over quota: IndexedDB still has it */ }
+}
+function readMirror(): { t: number; data: unknown } | null {
+  try {
+    const m = JSON.parse(localStorage.getItem(MIRROR) ?? 'null');
+    return m && typeof m.t === 'number' && m.data ? m : null;
+  } catch { return null; }
+}
+/** Take data saved by another tab, if it is newer than ours. */
+function adopt(t: number, data: unknown) {
+  if (t <= changedAt) return;
+  state = normalize(data);
+  changedAt = t;
+  emit();
+}
 
 export async function initUserData() {
+  let dbAt = 0;
   try {
-    const v = await kv<unknown>('readonly', (s) => s.get(KEY));
+    const [v, at] = await Promise.all([kv<unknown>('readonly', (s) => s.get(KEY)), kv<unknown>('readonly', (s) => s.get(SAVED_AT))]);
     if (v) state = normalize(v);
+    dbAt = typeof at === 'number' ? at : v ? 1 : 0;
   } catch (e) {
     lastError = String((e as Error).message ?? e);
+  }
+  changedAt = dbAt;
+  // A change made just before the app closed may only have reached the mirror.
+  const m = readMirror();
+  if (m && m.t > dbAt) {
+    state = normalize(m.data);
+    changedAt = m.t;
+    void persist();
   }
   loaded = true;
   emit();
   void snapshot();
+  void navigator.storage?.persist?.().catch(() => false);
+  window.addEventListener('pagehide', flush);
   window.addEventListener('beforeunload', flush);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
+  channel?.addEventListener('message', (e) => { const d = e.data as { t?: number; data?: unknown }; if (typeof d?.t === 'number') adopt(d.t, d.data); });
+  window.addEventListener('storage', (e) => { if (e.key === MIRROR) { const mm = readMirror(); if (mm) adopt(mm.t, mm.data); } });
 }
 
 async function persist() {
+  if (saveTimer) clearTimeout(saveTimer);
   saveTimer = null;
+  const at = changedAt;
   try {
-    await kv('readwrite', (s) => s.put(state, KEY));
-    lastError = null;
+    const db = await openDb();
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(STORE, 'readwrite');
+      const s = tx.objectStore(STORE);
+      s.put(state, KEY);
+      s.put(at, SAVED_AT);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error);
+    });
+    if (lastError) { lastError = null; emit(); }
   } catch (e) {
     lastError = String((e as Error).message ?? e);
     emit();
   }
 }
 function flush() {
-  if (saveTimer) { clearTimeout(saveTimer); void persist(); }
+  if (saveTimer) void persist();
 }
 
 /** Once a day keep a copy of the data, holding the last KEEP_SNAPSHOTS days. */
@@ -140,9 +203,13 @@ const hasData = (d: UserData) => d.notes.length + d.bookmarks.length + d.outline
 function emit() { for (const l of listeners) l(); }
 function update(fn: (d: UserData) => UserData) {
   state = fn(state);
+  changedAt = Math.max(Date.now(), changedAt + 1);
   emit();
+  writeMirror();
+  try { channel?.postMessage({ t: changedAt, data: state }); } catch { /* ignore */ }
+  // Coalesce bursts (typing a note) into one IndexedDB write, but keep it short.
   if (saveTimer) clearTimeout(saveTimer);
-  saveTimer = setTimeout(persist, 250);
+  saveTimer = setTimeout(persist, 30);
 }
 const subscribe = (l: () => void) => { listeners.add(l); return () => listeners.delete(l); };
 
