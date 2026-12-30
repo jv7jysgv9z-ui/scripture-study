@@ -1,13 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { BOOKS } from '../lib/data';
 import { useChapter } from '../lib/hooks';
 import { availableBooks, getInfo } from '../lib/translations';
 import { useApp } from '../state';
 import { setNotebook, useChapterMarks } from '../lib/userdata';
 import { verseKeys } from '../lib/a11y';
+import { getListenState, jumpTo, pauseListening, resumeListening, speechSupported, startListening, stopListening, useListen } from '../lib/listen';
+import { ListenBar } from './ListenBar';
 
 export function ChapterText({ tid }: { tid: string }) {
-  const { pos, sel, flash, select, go, prefs, openSettings, translationsVersion, openDictionary } = useApp();
+  const { pos, sel, flash, select, go, prefs, openSettings, translationsVersion, openDictionary, keysActive = true } = useApp();
   const { verses, error, missingBook, loading } = useChapter(tid, pos.b, pos.c, translationsVersion);
   const info = getInfo(tid);
   const ref = useRef<HTMLDivElement>(null);
@@ -21,13 +23,68 @@ export function ChapterText({ tid }: { tid: string }) {
     else ref.current?.closest('.reader')?.scrollTo({ top: 0 });
   }, [verses, flash, pos.b, pos.c]);
 
+  // ---- Listen mode (read aloud) ----
+  const owner = useId();
+  const listen = useListen();
+  const mine = listen.owner === owner && listen.status !== 'idle';
+  const reading = mine && listen.b === pos.b && listen.c === pos.c ? listen.v : 0;
+  const canListen = speechSupported() && info?.kind !== 'locked' && !missingBook && !error;
+  const toggleListen = () => {
+    if (!mine) startListening({ owner, tid, b: pos.b, c: pos.c, from: sel ?? undefined, advance: (b, c) => go(b, c) });
+    else if (listen.status === 'paused') resumeListening();
+    else pauseListening();
+  };
+  // Turning to another chapter by hand stops the reading; switching translation carries on in the new one.
+  useEffect(() => {
+    const st = getListenState();
+    if (st.owner !== owner || st.status === 'idle') return;
+    if (st.b !== pos.b || st.c !== pos.c) stopListening();
+    else if (st.tid !== tid) startListening({ owner, tid, b: pos.b, c: pos.c, from: st.v || undefined, advance: (b, c) => go(b, c) });
+  }, [pos.b, pos.c, tid, owner, go]);
+  // Selecting a verse while listening jumps there.
+  useEffect(() => {
+    const st = getListenState();
+    if (sel && st.owner === owner && st.status !== 'idle' && st.b === pos.b && st.c === pos.c && st.v !== sel) jumpTo(sel);
+  }, [sel]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Keep the verse being read in view.
+  useEffect(() => {
+    if (!reading) return;
+    const el = ref.current?.querySelector(`[data-v="${reading}"]`);
+    const box = ref.current?.closest('.reader');
+    if (!el || !box) return;
+    const r = el.getBoundingClientRect(), b = box.getBoundingClientRect();
+    if (r.top < b.top + 60 || r.bottom > b.bottom - 90) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }, [reading]);
+  // Stop if this view goes away (layout change, split pane closed).
+  useEffect(() => () => { if (getListenState().owner === owner) stopListening(); }, [owner]);
+  // L: start, pause or resume reading aloud.
+  useEffect(() => {
+    if (!keysActive || !canListen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key.toLowerCase() !== 'l' || e.ctrlKey || e.metaKey || e.altKey) return;
+      if ((e.target as HTMLElement)?.closest('input, select, textarea, [contenteditable]') || document.querySelector('.modal-back')) return;
+      e.preventDefault();
+      toggleListen();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
   const prev = () => (pos.c > 1 ? go(pos.b, pos.c - 1) : pos.b > 0 && go(pos.b - 1, BOOKS[pos.b - 1].chapters));
   const next = () => (pos.c < book.chapters ? go(pos.b, pos.c + 1) : pos.b < 65 && go(pos.b + 1, 1));
 
   return (
     <div className="page" ref={ref}>
       <h1 className="chapter-title">{book.name} {pos.c}</h1>
-      <div className="chapter-sub">{info?.name ?? tid}</div>
+      <div className="chapter-sub">
+        <span>{info?.name ?? tid}</span>
+        {canListen && !mine && (
+          <button className="btn listen-btn" onClick={toggleListen} title={sel ? `Read aloud from verse ${sel} (L)` : 'Read this chapter aloud (L)'}>
+            <span aria-hidden="true">🔊</span> Listen
+          </button>
+        )}
+      </div>
+      {mine && <ListenBar />}
       {info?.kind === 'locked' ? (
         <div className="locked">
           <strong>{info.abbrev} isn't unlocked yet.</strong>
@@ -46,7 +103,8 @@ export function ChapterText({ tid }: { tid: string }) {
             <span
               key={i}
               data-v={i + 1}
-              className={`verse ${sel === i + 1 ? 'sel' : ''} ${flash === i + 1 ? 'flash' : ''} ${marks.hl[i + 1] ? 'hl hl-' + marks.hl[i + 1] : ''}`}
+              className={`verse ${sel === i + 1 ? 'sel' : ''} ${flash === i + 1 ? 'flash' : ''} ${marks.hl[i + 1] ? 'hl hl-' + marks.hl[i + 1] : ''} ${reading === i + 1 ? 'reading' : ''}`}
+              aria-current={reading === i + 1 ? 'true' : undefined}
               role="button"
               tabIndex={(sel ?? 1) === i + 1 ? 0 : -1}
               aria-pressed={sel === i + 1}
