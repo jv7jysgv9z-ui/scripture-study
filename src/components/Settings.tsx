@@ -168,7 +168,7 @@ function Display() {
         </div>
       </div>
       <h3>Keyboard shortcuts</h3>
-      <p className="muted"><kbd>←</kbd> / <kbd>→</kbd> previous / next chapter · <kbd>Ctrl</kbd>+<kbd>K</kbd> or <kbd>/</kbd> search · <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> switch layout · <kbd>Esc</kbd> close panel</p>
+      <p className="muted"><kbd>←</kbd> / <kbd>→</kbd> previous / next chapter · <kbd>Ctrl</kbd>+<kbd>K</kbd> or <kbd>/</kbd> search · <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> switch layout · <kbd>C</kbd> <kbd>D</kbd> <kbd>T</kbd> commentary, dictionary, topics · <kbd>Esc</kbd> close panel</p>
     </>
   );
 }
@@ -184,6 +184,7 @@ function About() {
         <li>Cross references from <a href="https://www.openbible.info/labs/cross-references/" target="_blank" rel="noreferrer">OpenBible.info</a> (CC BY).</li>
         <li>Hebrew and Greek interlinear data created by <a href="https://STEPBible.github.io/STEPBible-Data" target="_blank" rel="noreferrer">STEPBible.org</a> based on work at Tyndale House Cambridge (CC BY 4.0). Reformatted for this app.</li>
         <li>Strong's Hebrew and Greek dictionaries (public domain), digital edition by <a href="https://github.com/openscriptures/strongs" target="_blank" rel="noreferrer">Open Scriptures</a> (CC BY-SA).</li>
+        <li>Nave's Topical Bible (Orville J. Nave, 1896), public domain, from the CrossWire SWORD module edition.</li>
         <li>ESV text, when enabled, from the ESV API, © Crossway. Used by permission.</li>
       </ul>
     </div>

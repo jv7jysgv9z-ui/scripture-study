@@ -4,6 +4,7 @@ import { useApp, AppCtx, type Ctx, type Pos, type Prefs, type SplitView } from '
 import { ChapterText } from './ChapterText';
 import { ParallelView } from './ParallelView';
 import { CommentaryView, DictionaryView } from './LibraryPanel';
+import { TopicalView } from './TopicalView';
 import { VerseActions } from './VerseActions';
 import { TranslationSelect } from './TopBar';
 
@@ -12,6 +13,7 @@ const VIEWS: [SplitView, string][] = [
   ['parallel', 'Parallel'],
   ['commentary', 'Commentary'],
   ['dictionary', 'Dictionary'],
+  ['topics', 'Topics'],
 ];
 
 /**
@@ -69,6 +71,7 @@ export function SplitPane({ pos, setPos, active, onActivate }: { pos: Pos; setPo
   if (view === 'parallel') body = <ParallelView />;
   else if (view === 'commentary') body = <div className="library split-lib"><CommentaryView /></div>;
   else if (view === 'dictionary') body = <div className="library split-lib"><DictionaryView /></div>;
+  else if (view === 'topics') body = <div className="library split-lib"><TopicalView /></div>;
   else body = <div className="reader"><ChapterText tid={prefs.splitTid} /></div>;
 
   return (

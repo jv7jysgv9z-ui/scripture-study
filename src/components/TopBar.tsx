@@ -89,7 +89,7 @@ export function TopBar({ onHome, phone }: { onHome: () => void; phone?: boolean 
       )}
       <button className={`btn ${prefs.split ? 'active' : ''}`} onClick={() => setPrefs({ split: !prefs.split })} title="Split screen: a second pane with its own passage, translation or tool (S)">◫<span className="tb-label"> Split</span></button>
       <button className={`btn ${notebook.open ? 'active' : ''}`} onClick={() => { if (!notebook.open) setPrefs({ library: '' }); setNotebook({ open: !notebook.open }); }} title="Notes, highlights, bookmarks and outlines">✎<span className="tb-label"> Notebook</span></button>
-      <button className={`btn ${prefs.library && !notebook.open ? 'active' : ''}`} onClick={() => { const on = !!prefs.library && !notebook.open; if (!on) setNotebook({ open: false }); setPrefs({ library: on ? '' : (prefs.library || 'commentary') }); }} title="Commentaries (C) and Bible dictionaries (D)">❡<span className="tb-label"> Library</span></button>
+      <button className={`btn ${prefs.library && !notebook.open ? 'active' : ''}`} onClick={() => { const on = !!prefs.library && !notebook.open; if (!on) setNotebook({ open: false }); setPrefs({ library: on ? '' : (prefs.library || 'commentary') }); }} title="Commentaries (C), Bible dictionaries (D) and topics (T)">❡<span className="tb-label"> Library</span></button>
       <button className="btn" onClick={() => openSearch()} title="Search (Ctrl+K)">⌕<span className="tb-label"> Search</span></button>
       <select className="input theme-select" value={prefs.theme} onChange={(e) => setPrefs({ theme: e.target.value })} title="Theme" aria-label="Theme">
         {THEMES.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}

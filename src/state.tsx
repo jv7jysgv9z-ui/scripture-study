@@ -12,7 +12,7 @@ export interface Prefs {
   readerXrefs: boolean;
   webTab?: 'explore' | 'timeline';
   /** Which tab of the commentary/dictionary panel is open ('' = closed). */
-  library: '' | 'commentary' | 'dictionary';
+  library: '' | 'commentary' | 'dictionary' | 'topics';
   commentary: string;
   /** Split screen: a second, independent pane beside the main one. */
   split: boolean;
@@ -26,7 +26,7 @@ export interface Prefs {
   splitCommentary: string;
   splitParallel: string[];
 }
-export type SplitView = 'reader' | 'parallel' | 'commentary' | 'dictionary';
+export type SplitView = 'reader' | 'parallel' | 'commentary' | 'dictionary' | 'topics';
 export interface Pos {
   b: number;
   c: number;
