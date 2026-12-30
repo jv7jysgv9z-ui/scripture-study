@@ -23,6 +23,8 @@ import { UpdateBanner } from './components/UpdateBanner';
 import { WebUpdateBanner } from './components/WebUpdateBanner';
 import { PHONE_QUERY, TABLET_QUERY, useMedia } from './lib/hooks';
 import { SplitDivider, SplitPane } from './components/SplitPane';
+import { MapPanel } from './components/MapPanel';
+import { toggleMap, useMapOpen } from './lib/maps';
 
 const DEFAULT_PREFS: Prefs = {
   theme: 'dark', layout: 'reader', tid: 'bsb', parallel: ['kjv', 'asv', 'bsb'],
@@ -44,6 +46,7 @@ export default function App() {
   const [search, setSearch] = useState<{ open: boolean; q: string; n: number }>({ open: false, q: '', n: 0 });
   const [tv, setTv] = useState(0);
   const notebook = useNotebook();
+  const mapOpen = useMapOpen();
   const [wordStack, setWordStack] = useState<string[]>([]);
   const [dictQuery, setDictQuery] = useState({ q: '', n: 0 });
   const phone = useMedia(PHONE_QUERY);
@@ -109,6 +112,7 @@ export default function App() {
         else if (p.c > 1) to(p.b, p.c - 1); else if (p.b > 0) to(p.b - 1, BOOKS[p.b - 1].chapters);
       }
       else if (e.key === 's') setPrefs({ split: !prefs.split });
+      else if (e.key === 'm') toggleMap();
       else if (e.key === 'c' || e.key === 'd') { const tab = e.key === 'c' ? 'commentary' : 'dictionary'; const next = prefs.library === tab ? '' : tab; if (next) setNotebook({ open: false }); setPrefs({ library: next }); }
       else if (['1', '2', '3', '4'].includes(e.key)) setPrefs({ layout: (['reader', 'study', 'parallel', 'web'] as Layout[])[Number(e.key) - 1] });
     };
@@ -135,7 +139,7 @@ export default function App() {
                 <div className="reader"><ChapterText tid={prefs.tid} /></div>
               )}
               {/* The notebook and library sheets have their own verse tools, and the bar would cover the little text left above them. */}
-              {!(prefs.layout === 'web' && prefs.webTab === 'timeline') && !notebook.open && !prefs.library && <VerseActions />}
+              {!(prefs.layout === 'web' && prefs.webTab === 'timeline') && !notebook.open && !prefs.library && !mapOpen && <VerseActions />}
             </main>
             {/* Phone: at most one panel, as a sheet under the text. Tap the grip to make it taller. */}
             {(() => {
@@ -143,6 +147,7 @@ export default function App() {
               let tabs: React.ReactNode = null;
               if (notebook.open) panel = <Notebook />;
               else if (prefs.library) panel = <LibraryPanel />;
+              else if (mapOpen) panel = <MapPanel />;
               else if (prefs.layout === 'study' && sel) {
                 tabs = (
                   <div className="sheet-tabs">
@@ -226,6 +231,7 @@ export default function App() {
             )}
             {notebook.open && <Notebook />}
             {!notebook.open && prefs.library && <LibraryPanel />}
+            {mapOpen && <MapPanel />}
             {wordStack.length > 0 && (
               <WordStudy
                 id={wordStack[wordStack.length - 1]}
