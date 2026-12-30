@@ -17,6 +17,7 @@ import { VerseActions } from './components/VerseActions';
 import { setNotebook, useNotebook } from './lib/userdata';
 import { WebView } from './components/WebView';
 import { WordStudy } from './components/WordStudy';
+import { PassageGuide } from './components/PassageGuide';
 import { LibraryPanel } from './components/LibraryPanel';
 import { PhoneNav } from './components/PhoneNav';
 import { UpdateBanner } from './components/UpdateBanner';
@@ -50,6 +51,7 @@ export default function App() {
   const notebook = useNotebook();
   const mapOpen = useMapOpen();
   const [wordStack, setWordStack] = useState<string[]>([]);
+  const [guideStack, setGuideStack] = useState<number[]>([]);
   const [dictQuery, setDictQuery] = useState({ q: '', n: 0 });
   const phone = useMedia(PHONE_QUERY);
   const tablet = useMedia(TABLET_QUERY);
@@ -75,6 +77,7 @@ export default function App() {
   }, []);
   const openSearch = useCallback((q = '') => setSearch((s) => ({ open: true, q, n: s.n + 1 })), []);
   const openWordStudy = useCallback((id: string) => setWordStack((st) => (st[st.length - 1] === id ? st : [...st, id])), []);
+  const openPassageGuide = useCallback((k: number) => setGuideStack((st) => (st[st.length - 1] === k ? st : [...st, k])), []);
   const openDictionary = useCallback((q: string) => {
     setDictQuery((d) => ({ q, n: d.n + 1 }));
     // If the split pane already shows the dictionary, look the word up there instead of opening the side panel.
@@ -91,11 +94,12 @@ export default function App() {
     openSettings: () => setSettingsOpen(true),
     openSearch,
     openWordStudy,
+    openPassageGuide,
     translationsVersion: tv,
     openDictionary,
     dictQuery,
     keysActive: !prefs.split || prefs.splitLinked || activePane === 'main',
-  }), [prefs, setPrefs, pos, sel, flash, go, openSearch, openWordStudy, tv, openDictionary, dictQuery, activePane]);
+  }), [prefs, setPrefs, pos, sel, flash, go, openSearch, openWordStudy, openPassageGuide, tv, openDictionary, dictQuery, activePane]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -104,8 +108,8 @@ export default function App() {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSearch(); return; }
       // Ctrl+P prints a clean page of the passage, notes or outline instead of the app's screen.
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p') { e.preventDefault(); openPrint(notebook.open && notebook.tab === 'outlines' && notebook.outline ? { kind: 'outline', outline: notebook.outline } : {}); return; }
-      if (e.key === 'Escape') { if (settingsOpen) setSettingsOpen(false); else if (wordStack.length) setWordStack([]); else if (search.open) setSearch((s) => ({ ...s, open: false })); else setSel(null); return; }
-      if (typing || settingsOpen || wordStack.length || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === 'Escape') { if (settingsOpen) setSettingsOpen(false); else if (wordStack.length) setWordStack([]); else if (guideStack.length) setGuideStack([]); else if (search.open) setSearch((s) => ({ ...s, open: false })); else setSel(null); return; }
+      if (typing || settingsOpen || wordStack.length || guideStack.length || e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === '/') { e.preventDefault(); openSearch(); }
       else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
         // In split screen with an unlinked pane, the arrows turn the page of whichever pane was clicked last.
@@ -122,7 +126,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [screen, pos, pos2, go, openSearch, settingsOpen, search.open, setPrefs, wordStack.length, prefs.library, prefs.split, prefs.splitLinked, activePane, notebook]);
+  }, [screen, pos, pos2, go, openSearch, settingsOpen, search.open, setPrefs, wordStack.length, guideStack.length, prefs.library, prefs.split, prefs.splitLinked, activePane, notebook]);
 
   return (
     <AppCtx.Provider value={ctx}>
@@ -176,6 +180,15 @@ export default function App() {
                 </div>
               );
             })()}
+            {guideStack.length > 0 && (
+              <PassageGuide
+                vkey={guideStack[guideStack.length - 1]}
+                canBack={guideStack.length > 1}
+                onBack={() => setGuideStack((st) => st.slice(0, -1))}
+                onOpen={openPassageGuide}
+                onClose={() => setGuideStack([])}
+              />
+            )}
             {wordStack.length > 0 && (
               <WordStudy
                 id={wordStack[wordStack.length - 1]}
@@ -236,6 +249,15 @@ export default function App() {
             {notebook.open && <Notebook />}
             {!notebook.open && prefs.library && <LibraryPanel />}
             {mapOpen && <MapPanel />}
+            {guideStack.length > 0 && (
+              <PassageGuide
+                vkey={guideStack[guideStack.length - 1]}
+                canBack={guideStack.length > 1}
+                onBack={() => setGuideStack((st) => st.slice(0, -1))}
+                onOpen={openPassageGuide}
+                onClose={() => setGuideStack([])}
+              />
+            )}
             {wordStack.length > 0 && (
               <WordStudy
                 id={wordStack[wordStack.length - 1]}

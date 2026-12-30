@@ -1,0 +1,48 @@
+/* Passage guide: one report on a verse. Builds on the word study (.ws) page styles. */
+.pg-head { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-bottom: 10px; }
+.pg-ref { font-family: var(--serif); font-size: 38px; line-height: 1.15; font-weight: 600; }
+.pg-texts { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
+.pg-text { display: flex; gap: 10px; align-items: baseline; }
+.pg-text .tag { flex-shrink: 0; min-width: 44px; text-align: center; }
+.pg-verse { font-family: var(--serif); font-size: 16px; line-height: 1.55; }
+.pg-text.main .pg-verse { font-size: 21px; }
+.linkish { background: none; border: 0; padding: 2px 0; color: var(--accent); cursor: pointer; font: inherit; }
+.linkish.small { font-size: 12px; margin-top: 6px; }
+.linkish:hover { text-decoration: underline; }
+
+.pg-note { border-left: 3px solid var(--accent); background: var(--surface-2); border-radius: 6px; padding: 8px 10px; margin-top: 10px; cursor: pointer; }
+.pg-note:hover { background: var(--highlight); }
+.pg-note-body { white-space: pre-wrap; font-family: var(--serif); font-size: 14px; line-height: 1.5; margin: 4px 0; }
+
+.pg-words { display: flex; flex-direction: column; gap: 4px; }
+.pg-word { display: grid; grid-template-columns: 120px 1fr auto; gap: 12px; align-items: center; text-align: left; background: none; border: 1px solid transparent; border-radius: 8px; padding: 6px 8px; color: inherit; }
+.pg-word:hover, .pg-word:focus-visible { background: var(--surface-2); border-color: var(--border); }
+.pg-lemma { font-size: 22px; line-height: 1.2; overflow-wrap: anywhere; }
+.pg-lemma.heb { direction: rtl; text-align: right; }
+.pg-wmeta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pg-def { font-size: 12.5px; color: var(--muted); line-height: 1.4; }
+.pg-wnum { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+
+.pg-xref .ref { display: flex; align-items: center; gap: 8px; }
+.pg-xref .ref > .grow { cursor: pointer; }
+.pg-xref .txt { cursor: pointer; }
+
+.pg-ex { padding: 10px 0; border-top: 1px solid var(--border); }
+.pg-ex:first-child { border-top: 0; padding-top: 0; }
+.pg-ex .row { margin-bottom: 4px; }
+.pg-ex .rich { font-size: 14.5px; }
+.pg-ex.compact .rich { font-size: 14px; }
+.pg-clip { max-height: 11em; overflow: hidden; -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent); }
+.pg-ex.compact .pg-clip { max-height: 6.5em; }
+
+.pg-context p { font-family: var(--serif); font-size: 15px; line-height: 1.55; margin: 0 0 6px; padding: 3px 6px; border-radius: 6px; cursor: pointer; }
+.pg-context p:hover { background: var(--surface-2); }
+.pg-context p.on { background: var(--highlight); cursor: default; }
+.pg-context sup { color: var(--verse-num); font-family: var(--sans); font-size: .65em; font-weight: 700; }
+
+.app.phone .pg .ws-page { padding: 14px 14px 80px; }
+.app.phone .pg-ref { font-size: 28px; }
+.app.phone .pg-text.main .pg-verse { font-size: 18px; }
+.app.phone .pg .ws-bar .btn:not(.ghost) { display: none; }
+.app.phone .pg-word { grid-template-columns: 84px 1fr auto; gap: 8px; }
+.app.phone .pg-lemma { font-size: 19px; }

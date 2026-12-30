@@ -43,6 +43,8 @@ export interface Ctx {
   openSearch: (q?: string) => void;
   /** Open the word study report for a Strong's number (e.g. "G26"). */
   openWordStudy: (id: string) => void;
+  /** Open the passage guide (everything on one verse) for a refKey. */
+  openPassageGuide: (key: number) => void;
   translationsVersion: number;
   /** Open the dictionary panel at a word or name. */
   openDictionary: (term: string) => void;
