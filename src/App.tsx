@@ -236,7 +236,7 @@ export default function App() {
               )}
             </main>
             {/* Tablet-width Deep Study (iPad portrait): interlinear and cross references share one column with tabs, and the notebook or library replaces it. */}
-            {prefs.layout === 'study' && tablet && !notebook.open && !prefs.library && !plans.open && (
+            {prefs.layout === 'study' && tablet && !notebook.open && !prefs.library && !plans.open && !mapOpen && (
               <div className="side side-stack">
                 <div className="sheet-tabs">
                   <div className="seg">
@@ -248,8 +248,8 @@ export default function App() {
               </div>
             )}
             {prefs.layout === 'study' && !tablet && <StudyPanel />}
-            {/* The notebook or the commentary/dictionary panel takes the cross-reference slot in Deep Study and Parallel so the text keeps room. */}
-            {(prefs.layout === 'reader' || (!notebook.open && !prefs.library && !plans.open)) && ((prefs.layout === 'study' && !tablet) || (prefs.layout === 'reader' && prefs.readerXrefs) || (prefs.layout === 'parallel' && sel)) && (
+            {/* The notebook, the commentary/dictionary panel, reading plans or the map take the cross-reference slot in Deep Study and Parallel so the text keeps room. */}
+            {(prefs.layout === 'reader' || (!notebook.open && !prefs.library && !plans.open && !mapOpen)) && ((prefs.layout === 'study' && !tablet) || (prefs.layout === 'reader' && prefs.readerXrefs) || (prefs.layout === 'parallel' && sel)) && (
               <XrefPanel onClose={prefs.layout === 'reader' ? () => setPrefs({ readerXrefs: false }) : prefs.layout === 'parallel' ? () => setSel(null) : undefined} />
             )}
             {notebook.open && <Notebook />}

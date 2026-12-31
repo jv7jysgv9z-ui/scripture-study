@@ -418,6 +418,9 @@ kbd { font-family: var(--sans); font-size: 11px; border: 1px solid var(--border)
 
 /* ---------- Split screen ---------- */
 .panes { flex: 1; min-width: 0; display: flex; min-height: 0; }
+/* On computers the Bible text keeps a readable width however many side panels are open (map, commentary, notebook…); the panels shrink instead. */
+.app:not(.phone) .body > .panes { min-width: min(380px, 45vw); }
+.app:not(.phone) .body > .side { min-width: 0; flex-shrink: 1; }
 .panes.is-split .main-pane { min-width: 0; }
 .split-pane { flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 0; }
 .split-bar { display: flex; align-items: center; gap: 6px; padding: 6px 10px; background: var(--surface); border-bottom: 1px solid var(--border); overflow-x: auto; }
