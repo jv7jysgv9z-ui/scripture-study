@@ -14,7 +14,7 @@ const ago = (t: number) => {
 const n = (k: number, w: string) => `${k} ${w}${k === 1 ? '' : 's'}`;
 
 /** Settings → Account: optional sign-in to sync the notebook across devices. */
-export function AccountPanel() {
+export function AccountPanel({ onPrivacy }: { onPrivacy?: () => void } = {}) {
   const acct = useAccount();
   if (!accountsAvailable()) {
     return (
@@ -24,10 +24,10 @@ export function AccountPanel() {
     );
   }
   if (acct.loading) return <p className="muted"><span className="spinner" /> Checking sign-in…</p>;
-  return acct.user ? <SignedIn email={acct.user.email} uid={acct.user.id} /> : <SignIn />;
+  return acct.user ? <SignedIn email={acct.user.email} uid={acct.user.id} onPrivacy={onPrivacy} /> : <SignIn onPrivacy={onPrivacy} />;
 }
 
-function SignIn() {
+function SignIn({ onPrivacy }: { onPrivacy?: () => void }) {
   const [email, setEmail] = useState('');
   const [sent, setSent] = useState(false);
   const [code, setCode] = useState('');
@@ -76,13 +76,14 @@ function SignIn() {
       {err && <p className="err" role="alert">{err}</p>}
       <p className="muted small" style={{ marginTop: 16 }}>
         If this device already has notes or highlights, they are added to your account when you sign in, not replaced.
-        We store only your email and the notebook items you sync, and you can delete them at any time here.
+        We store only your email and the notebook items you sync, and you can delete them at any time here.{' '}
+        {onPrivacy && <button className="linkish" onClick={onPrivacy}>Privacy policy</button>}
       </p>
     </div>
   );
 }
 
-function SignedIn({ email, uid }: { email: string; uid: string }) {
+function SignedIn({ email, uid, onPrivacy }: { email: string; uid: string; onPrivacy?: () => void }) {
   const st = useSyncStatus();
   const counts = summarize(useUserData());
   const [, tick] = useState(0);
@@ -130,6 +131,7 @@ function SignedIn({ email, uid }: { email: string; uid: string }) {
         </div>
       )}
       {err && <p className="err" role="alert">{err}</p>}
+      {onPrivacy && <p className="muted small" style={{ marginTop: 16 }}><button className="linkish" onClick={onPrivacy}>Privacy policy</button></p>}
     </div>
   );
 }
