@@ -86,6 +86,18 @@ const ESV_INFO: TranslationInfo = {
     'Scripture quotations are from the ESV® Bible (The Holy Bible, English Standard Version®), © 2001 by Crossway, a publishing ministry of Good News Publishers. Used by permission. All rights reserved.',
 };
 
+// Links publishers require in a copyright line shown on screen. Crossway: every page with ESV
+// text links to esv.org. Lexham: "LEB"/"Lexham English Bible" link to lexhamenglishbible.com and
+// "Logos Bible Software" to logos.com.
+const NOTICE_LINKS: Record<string, { text: string; href: string }[]> = {
+  esv: [{ text: 'ESV® Bible', href: 'https://www.esv.org' }],
+  leb: [
+    { text: 'Lexham English Bible', href: 'https://lexhamenglishbible.com' },
+    { text: 'Logos Bible Software', href: 'https://www.logos.com' },
+  ],
+};
+export const noticeLinks = (id: string) => NOTICE_LINKS[id] ?? [];
+
 const LOCKED: Record<string, TranslationInfo> = {
   nkjv: {
     id: 'nkjv', abbrev: 'NKJV', name: 'New King James Version', license: 'Copyright Thomas Nelson', kind: 'locked',
@@ -139,7 +151,22 @@ function fullText(id: string): Promise<string[][][]> {
   return p;
 }
 
+// Crossway's API terms allow keeping at most 500 verses (or half a book) of ESV text on the
+// device, so only the most recently read chapters stay in memory.
+const ESV_MAX_CACHED_VERSES = 500;
 const esvCache = new Map<string, Promise<string[]>>();
+const esvCachedVerses = new Map<string, number>();
+function trimEsvCache(keep: string) {
+  let total = 0;
+  for (const n of esvCachedVerses.values()) total += n;
+  for (const k of [...esvCachedVerses.keys()]) {
+    if (total <= ESV_MAX_CACHED_VERSES) break;
+    if (k === keep) continue;
+    total -= esvCachedVerses.get(k)!;
+    esvCachedVerses.delete(k);
+    esvCache.delete(k);
+  }
+}
 async function esvCall(endpoint: 'text' | 'search', params: Record<string, string | number | boolean>) {
   const key = getEsvKey();
   if (!key) throw new Error('No ESV API key set');
@@ -166,7 +193,12 @@ async function esvCall(endpoint: 'text' | 'search', params: Record<string, strin
 function esvChapter(b: number, c: number): Promise<string[]> {
   const k = `${b}.${c}`;
   let p = esvCache.get(k);
-  if (!p) {
+  if (p) {
+    // Most recently read last, so the oldest chapters are dropped first.
+    esvCache.delete(k); esvCache.set(k, p);
+    const n = esvCachedVerses.get(k);
+    if (n !== undefined) { esvCachedVerses.delete(k); esvCachedVerses.set(k, n); }
+  } else {
     p = esvCall('text', {
       q: `${BOOKS[b].name} ${c}`,
       'include-passage-references': false,
@@ -184,6 +216,7 @@ function esvChapter(b: number, c: number): Promise<string[]> {
       const parts = text.split(/\[(\d+)\]/);
       for (let i = 1; i < parts.length; i += 2) verses[Number(parts[i]) - 1] = parts[i + 1].replace(/\s+/g, ' ').trim();
       for (let i = 0; i < verses.length; i++) verses[i] ??= '';
+      if (esvCache.get(k) === p) { esvCachedVerses.set(k, verses.length); trimEsvCache(k); }
       return verses;
     });
     p.catch(() => esvCache.delete(k));

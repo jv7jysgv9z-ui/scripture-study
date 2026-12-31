@@ -428,7 +428,7 @@ function BackupTab() {
     if (!f) return;
     try {
       const raw = JSON.parse(await f.text());
-      if (!isBackup(raw)) throw new Error('This file is not a Scripture Study notes backup.');
+      if (!isBackup(raw)) throw new Error('This file is not a Deepwell Bible notes backup.');
       setPending({ name: f.name, raw });
     } catch (e) { setErr(String((e as Error).message ?? e)); }
   };
@@ -452,8 +452,8 @@ function BackupTab() {
       {status.error && <p className="err small">Saving problem: {status.error}</p>}
       <h4 className="nb-h">Export</h4>
       <div className="row wrap">
-        <button className="btn primary" onClick={() => downloadText(`scripture-study-backup-${today}.json`, exportBackup())}>Export backup (.json)</button>
-        <button className="btn" disabled={!sum.notes} onClick={() => downloadText(`scripture-study-notes-${today}.md`, notesToMarkdown(data.notes), 'text/markdown')}>Notes as Markdown</button>
+        <button className="btn primary" onClick={() => downloadText(`deepwell-bible-backup-${today}.json`, exportBackup())}>Export backup (.json)</button>
+        <button className="btn" disabled={!sum.notes} onClick={() => downloadText(`deepwell-bible-notes-${today}.md`, notesToMarkdown(data.notes), 'text/markdown')}>Notes as Markdown</button>
       </div>
       <h4 className="nb-h">Import</h4>
       <input type="file" accept=".json,application/json" onChange={(e) => { void pick(e.target.files?.[0]); e.target.value = ''; }} />

@@ -1,4 +1,4 @@
-# Scripture Study
+# Deepwell Bible
 
 A Bible study app built with React: a desktop app (Windows, macOS, Linux, via Electron) and the same app as a website you can install on a phone's home screen. To start using it, see [Get the app](#get-the-app).
 
@@ -33,7 +33,7 @@ Open **[scripture-study-nine.vercel.app](https://scripture-study-nine.vercel.app
 1. Open [scripture-study-nine.vercel.app](https://scripture-study-nine.vercel.app/) in **Safari**.
 2. Tap **Share** (the square with an arrow). On newer iPhones it may be under the **⋯** button first.
 3. Scroll down and tap **Add to Home Screen**, then **Add**. If you don't see it, tap **Edit Actions** or **More** at the bottom of the list.
-4. Open Scripture Study from the new icon once while you're online, so the Bible texts can save for offline use.
+4. Open Deepwell Bible from the new icon once while you're online, so the Bible texts can save for offline use.
 
 ### Android
 
@@ -43,14 +43,14 @@ Open **[scripture-study-nine.vercel.app](https://scripture-study-nine.vercel.app
 
 ### Windows
 
-1. Go to the [latest release](https://github.com/jv7jysgv9z-ui/scripture-study/releases/latest) and download **Scripture-Study-Setup-<version>.exe** (under **Assets**).
+1. Go to the [latest release](https://github.com/jv7jysgv9z-ui/scripture-study/releases/latest) and download **Deepwell-Bible-Setup-<version>.exe** (called Scripture-Study-Setup in releases before the rename) (under **Assets**).
 2. Run it. Because the app isn't signed with a paid certificate, Windows shows **"Windows protected your PC"**. Click **More info**, then **Run anyway**. Your browser may also ask you to confirm the download first (choose **Keep**).
 3. The app installs and opens. It updates itself from then on: when a new version is ready it offers **Restart now**.
 
 ### Linux
 
-1. From the [latest release](https://github.com/jv7jysgv9z-ui/scripture-study/releases/latest), download **Scripture-Study-<version>.AppImage**.
-2. Make it runnable: right-click → Properties → Permissions → **Allow executing as a program**, or run `chmod +x Scripture-Study-*.AppImage`.
+1. From the [latest release](https://github.com/jv7jysgv9z-ui/scripture-study/releases/latest), download **Deepwell-Bible-<version>.AppImage** (Scripture-Study in older releases).
+2. Make it runnable: right-click → Properties → Permissions → **Allow executing as a program**, or run `chmod +x Deepwell-Bible-*.AppImage`.
 3. Double-click it to open. Like the Windows version, it updates itself.
 
 ### Mac

@@ -5,6 +5,12 @@ const { pathToFileURL } = require('node:url');
 const { initUpdater } = require('./updater.cjs');
 const { initPrint } = require('./print.cjs');
 
+// The app was called "Scripture Study" before it became Deepwell Bible. Electron names the
+// data folder (notes, highlights, settings, saved translations) after the product name, so
+// keep using the original folder: renaming it would make existing users' data disappear.
+// Must run before the app is ready.
+app.setPath('userData', path.join(app.getPath('appData'), 'Scripture Study'));
+
 protocol.registerSchemesAsPrivileged([
   { scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true } },
 ]);
@@ -18,7 +24,7 @@ function createWindow() {
     height: 900,
     minWidth: 960,
     minHeight: 600,
-    title: 'Scripture Study',
+    title: 'Deepwell Bible',
     backgroundColor: '#111318',
     autoHideMenuBar: true,
     webPreferences: {

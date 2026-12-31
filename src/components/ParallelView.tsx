@@ -6,6 +6,7 @@ import { TranslationSelect } from './TopBar';
 import { setNotebook, useChapterMarks } from '../lib/userdata';
 import { PHONE_QUERY, useMedia } from '../lib/hooks';
 import { verseKeys } from '../lib/a11y';
+import { Notice } from './Notice';
 
 export function ParallelView() {
   const { prefs, setPrefs, pos, sel, select, go, flash, translationsVersion } = useApp();
@@ -75,8 +76,8 @@ export function ParallelView() {
         <strong style={{ fontFamily: 'var(--serif)', fontSize: 18 }}>{book.name} {pos.c}</strong>
         <button className="btn" onClick={() => (pos.c < book.chapters ? go(pos.b, pos.c + 1) : pos.b < 65 && go(pos.b + 1, 1))}>Next →</button>
       </div>
-      {ids.map((id) => getInfo(id)?.notice).filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).map((n) => (
-        <div key={n} className="notice" style={{ maxWidth: 1500, margin: '0 auto 40px', padding: '12px 16px 0' }}>{n}</div>
+      {ids.map((id) => getInfo(id)).filter((t) => t?.notice).filter((t, i, a) => a.findIndex((x) => x!.notice === t!.notice) === i).map((t) => (
+        <Notice key={t!.id} id={t!.id} text={t!.notice!} style={{ maxWidth: 1500, margin: '0 auto 40px', padding: '12px 16px 0' }} />
       ))}
     </div>
   );

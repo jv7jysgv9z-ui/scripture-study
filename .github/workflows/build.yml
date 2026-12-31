@@ -46,7 +46,7 @@ jobs:
       - uses: softprops/action-gh-release@v3
         with:
           tag_name: v${{ steps.ver.outputs.v }}
-          name: Scripture Study v${{ steps.ver.outputs.v }}
+          name: Deepwell Bible v${{ steps.ver.outputs.v }}
           target_commitish: ${{ github.sha }}
           body: Desktop installers. Windows is the .exe, macOS the .dmg, Linux the .AppImage. Builds are unsigned, so your OS will warn the first time you open the app. Installed copies on Windows and Linux (AppImage) update themselves from here; on macOS the app tells you when a new version is out.
           # latest*.yml and .blockmap files are what the in-app updater reads, so they must be uploaded too.

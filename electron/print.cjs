@@ -6,7 +6,7 @@ const path = require('node:path');
 /** Only files this app saved may be opened or shown from the renderer. */
 const saved = new Set();
 
-const safeName = (s) => String(s || 'Scripture Study').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120) || 'Scripture Study';
+const safeName = (s) => String(s || 'Deepwell Bible').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120) || 'Deepwell Bible';
 
 function initPrint() {
   ipcMain.handle('print:pdf', async (e, opts) => {

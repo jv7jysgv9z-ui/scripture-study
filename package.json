@@ -1,6 +1,6 @@
 {
   "name": "scripture-study",
-  "productName": "Scripture Study",
+  "productName": "Deepwell Bible",
   "version": "0.4.0",
   "description": "Desktop Bible study app with Reader, Deep Study and Parallel layouts, Strong's interlinear, cross references and themes",
   "main": "electron/main.cjs",
@@ -19,7 +19,7 @@
   },
   "build": {
     "appId": "io.github.jv7jysgv9z-ui.scripturestudy",
-    "productName": "Scripture Study",
+    "productName": "Deepwell Bible",
     "files": [
       "dist/**",
       "electron/**",
@@ -38,14 +38,14 @@
         "dmg"
       ],
       "category": "public.app-category.reference",
-      "artifactName": "Scripture-Study-${version}.${ext}"
+      "artifactName": "Deepwell-Bible-${version}.${ext}"
     },
     "linux": {
       "target": [
         "AppImage"
       ],
       "category": "Education",
-      "artifactName": "Scripture-Study-${version}.${ext}"
+      "artifactName": "Deepwell-Bible-${version}.${ext}"
     },
     "publish": [
       {
@@ -55,7 +55,7 @@
       }
     ],
     "nsis": {
-      "artifactName": "Scripture-Study-Setup-${version}.${ext}"
+      "artifactName": "Deepwell-Bible-Setup-${version}.${ext}"
     }
   },
   "devDependencies": {

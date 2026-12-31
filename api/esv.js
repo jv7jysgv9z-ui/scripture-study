@@ -24,7 +24,7 @@ const hits = new Map(); // ip -> { start, count }
 
 export async function GET(request) {
   const url = new URL(request.url);
-  if (!sameSite(request, url)) return json({ error: 'This endpoint only serves the Scripture Study web app' }, 403);
+  if (!sameSite(request, url)) return json({ error: 'This endpoint only serves the Deepwell Bible web app' }, 403);
 
   const ip = (request.headers.get('x-real-ip') || request.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'unknown';
   if (limited(ip)) return json({ error: 'Too many ESV requests. Wait a minute and try again.' }, 429, { 'retry-after': '60' });

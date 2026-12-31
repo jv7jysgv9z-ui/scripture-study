@@ -61,7 +61,7 @@ and fetch them once they are updated.
    the email show the code, for example:
 
    ```html
-   <h2>Your Scripture Study sign-in code</h2>
+   <h2>Your Deepwell Bible sign-in code</h2>
    <p>Enter this code in the app: <strong style="font-size:24px;letter-spacing:3px">{{ .Token }}</strong></p>
    <p>Or <a href="{{ .ConfirmationURL }}">sign in on the website</a>.</p>
    <p>If you didn't ask for this, you can ignore this email.</p>

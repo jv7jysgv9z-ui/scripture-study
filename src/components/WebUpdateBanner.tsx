@@ -6,7 +6,7 @@ export function WebUpdateBanner() {
   if (!ready) return null;
   return (
     <div className="update-banner web-update" role="status">
-      A new version of Scripture Study is ready.
+      A new version of Deepwell Bible is ready.
       <button className="btn primary small" onClick={() => location.reload()}>Reload</button>
     </div>
   );

@@ -1,4 +1,4 @@
-/* Scripture Study service worker. Generated into dist/sw.js at build time by the plugin in vite.config.ts;
+/* Deepwell Bible service worker. Generated into dist/sw.js at build time by the plugin in vite.config.ts;
    the __PLACEHOLDERS__ below are filled in with the build's file lists. */
 const VERSION = __VERSION__;
 /** App shell files (hashed JS/CSS, index.html, icons). */
