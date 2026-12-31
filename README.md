@@ -111,3 +111,7 @@ To ship an update, bump `version` in `package.json` on `main` and run the **Buil
 ## Data and licenses
 
 See [`public/data/SOURCES.md`](public/data/SOURCES.md). In short: cross references from OpenBible.info (CC BY); interlinear data from STEPBible.org / Tyndale House Cambridge (CC BY 4.0); Strong's dictionaries (public domain) via Open Scriptures; commentaries from CrossWire SWORD modules and HelloAO, dictionaries from CCEL (all public domain); Bible places from OpenBible.info (CC BY 4.0) on a base map from Natural Earth (public domain) and USGS/NOAA/Copernicus terrain data. The build scripts for the data are in `scripts/data/`.
+
+## License
+
+The code is © the author, all rights reserved: it is public so you can read it and see how the app works, but it may not be copied or reused without permission. The Bible texts and data in `public/data` keep their own public domain or open licenses, listed in [SOURCES.md](public/data/SOURCES.md). See [LICENSE](LICENSE).
