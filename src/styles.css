@@ -652,3 +652,11 @@ body { overscroll-behavior: none; }
 @container (max-width: 480px) { .listen-where { display: none; } }
 .phone .listen-bar { top: 4px; margin-top: -6px; }
 @media print { .listen-bar, .listen-btn { display: none !important; } }
+
+/* The privacy policy shown inside Settings (from public/privacy.html). */
+.privacy-policy { max-width: 680px; }
+.privacy-policy h1 { font-size: 1.5rem; margin: 12px 0 2px; }
+.privacy-policy h2 { font-size: 1.1rem; margin: 1.6em 0 .4em; }
+.privacy-policy h3 { font-size: 1rem; margin: 1.2em 0 .3em; }
+.privacy-policy .summary { border: 1px solid var(--border); border-radius: 10px; padding: 0 16px; }
+.privacy-policy .summary h2 { margin-top: .8em; }

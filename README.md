@@ -63,6 +63,14 @@ The latest release has no Mac installer yet. Until it does, the easiest option i
 - **ESV**: paste your free key from [api.esv.org](https://api.esv.org/) in **Settings → Translations**. Do this once on each device.
 - **Your notes and highlights** are saved on the device where you made them. To have them on all your devices, sign in under **Settings → Account** with your email (optional). Or use **Notebook → Backup** to save a backup file and restore it on the other device.
 
+## Privacy
+
+No ads, analytics or tracking. Without an account everything stays on the device; with the optional
+account only the email address and synced notebook items are stored. The full policy is
+[`public/privacy.html`](public/privacy.html), served at
+[scripture-study-nine.vercel.app/privacy](https://scripture-study-nine.vercel.app/privacy) and shown in the app
+under Settings → About. Update it (and its date) whenever the app starts collecting or sending anything new.
+
 ## Translations
 
 | Translation | How it works |
