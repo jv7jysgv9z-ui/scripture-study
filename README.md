@@ -1,4 +1,4 @@
-# Scripture Study
+# Deepwell Bible
 
 A Bible study app built with React: a desktop app (Windows, macOS, Linux, via Electron) and the same app as a website you can install on a phone's home screen. To start using it, see [Get the app](#get-the-app).
 
@@ -33,7 +33,7 @@ Open **[scripture-study-nine.vercel.app](https://scripture-study-nine.vercel.app
 1. Open [scripture-study-nine.vercel.app](https://scripture-study-nine.vercel.app/) in **Safari**.
 2. Tap **Share** (the square with an arrow). On newer iPhones it may be under the **⋯** button first.
 3. Scroll down and tap **Add to Home Screen**, then **Add**. If you don't see it, tap **Edit Actions** or **More** at the bottom of the list.
-4. Open Scripture Study from the new icon once while you're online, so the Bible texts can save for offline use.
+4. Open Deepwell Bible from the new icon once while you're online, so the Bible texts can save for offline use.
 
 ### Android
 
@@ -43,20 +43,20 @@ Open **[scripture-study-nine.vercel.app](https://scripture-study-nine.vercel.app
 
 ### Windows
 
-1. Go to the [latest release](https://github.com/jv7jysgv9z-ui/scripture-study/releases/latest) and download **Scripture-Study-Setup-<version>.exe** (under **Assets**).
+1. Go to the [latest release](https://github.com/jv7jysgv9z-ui/scripture-study/releases/latest) and download **Deepwell-Bible-Setup-<version>.exe** (under **Assets**).
 2. Run it. Because the app isn't signed with a paid certificate, Windows shows **"Windows protected your PC"**. Click **More info**, then **Run anyway**. Your browser may also ask you to confirm the download first (choose **Keep**).
 3. The app installs and opens. It updates itself from then on: when a new version is ready it offers **Restart now**.
 
 ### Linux
 
-1. From the [latest release](https://github.com/jv7jysgv9z-ui/scripture-study/releases/latest), download **Scripture-Study-<version>.AppImage**.
-2. Make it runnable: right-click → Properties → Permissions → **Allow executing as a program**, or run `chmod +x Scripture-Study-*.AppImage`.
+1. From the [latest release](https://github.com/jv7jysgv9z-ui/scripture-study/releases/latest), download **Deepwell-Bible-<version>.AppImage**.
+2. Make it runnable: right-click → Properties → Permissions → **Allow executing as a program**, or run `chmod +x Deepwell-Bible-*.AppImage`.
 3. Double-click it to open. Like the Windows version, it updates itself.
 
 ### Mac
 
-1. From the [latest release](https://github.com/jv7jysgv9z-ui/scripture-study/releases/latest), download **Scripture-Study-<version>-arm64.dmg** for an Apple silicon Mac (M1 or newer) or **Scripture-Study-<version>-x64.dmg** for an older Intel Mac. Apple menu → **About This Mac** shows which you have.
-2. Open the .dmg and drag **Scripture Study** into Applications.
+1. From the [latest release](https://github.com/jv7jysgv9z-ui/scripture-study/releases/latest), download **Deepwell-Bible-<version>-arm64.dmg** for an Apple silicon Mac (M1 or newer) or **Deepwell-Bible-<version>-x64.dmg** for an older Intel Mac. Apple menu → **About This Mac** shows which you have.
+2. Open the .dmg and drag **Deepwell Bible** into Applications. If you had the app when it was called Scripture Study, your notes carry over, and you can delete the old Scripture Study app.
 3. The app isn't signed by Apple, so the first time macOS refuses to open it. Go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway** (on older macOS, right-click the app and choose **Open**).
 4. A Mac can't update the app by itself: when a new version is out the app shows a **Download** link, and you install it the same way.
 
@@ -116,3 +116,7 @@ To ship an update, bump `version` in `package.json` on `main` and run the **Buil
 ## Data and licenses
 
 See [`public/data/SOURCES.md`](public/data/SOURCES.md). In short: cross references from OpenBible.info (CC BY); interlinear data from STEPBible.org / Tyndale House Cambridge (CC BY 4.0); Strong's dictionaries (public domain) via Open Scriptures; commentaries from CrossWire SWORD modules and HelloAO, dictionaries from CCEL (all public domain); Bible places from OpenBible.info (CC BY 4.0) on a base map from Natural Earth (public domain) and USGS/NOAA/Copernicus terrain data. The build scripts for the data are in `scripts/data/`.
+
+## License
+
+The code is © the author, all rights reserved: it is public so you can read it and see how the app works, but it may not be copied or reused without permission. The Bible texts and data in `public/data` keep their own public domain or open licenses, listed in [SOURCES.md](public/data/SOURCES.md). See [LICENSE](LICENSE).

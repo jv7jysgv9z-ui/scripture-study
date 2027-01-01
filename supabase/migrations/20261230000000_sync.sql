@@ -1,4 +1,4 @@
--- Scripture Study: optional account sync.
+-- Deepwell Bible: optional account sync.
 -- One row per synced record (a highlight, a note, a bookmark, an outline, and later
 -- reading-plan progress or anything else). Clients push changed records and pull
 -- everything newer than the last change they saw, so each sync touches only what

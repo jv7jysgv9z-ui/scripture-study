@@ -12,7 +12,7 @@ function InstallHint() {
   if (install) {
     return (
       <div className="install-hint">
-        <span className="grow">Install Scripture Study as an app. It opens from {phone ? 'your home screen' : 'its own icon'} and the Bible texts work offline.</span>
+        <span className="grow">Install Deepwell Bible as an app. It opens from {phone ? 'your home screen' : 'its own icon'} and the Bible texts work offline.</span>
         <button className="btn primary" onClick={install}>Install</button>
       </div>
     );
@@ -20,14 +20,14 @@ function InstallHint() {
   if (isIOS()) {
     return (
       <div className="install-hint">
-        <span>To put Scripture Study on your home screen, tap <b>Share</b> <span className="share-glyph" aria-hidden>⬆︎</span> in Safari’s toolbar, then <b>Add to Home Screen</b>. It then opens like an app and the Bible texts work offline.</span>
+        <span>To put Deepwell Bible on your home screen, tap <b>Share</b> <span className="share-glyph" aria-hidden>⬆︎</span> in Safari’s toolbar, then <b>Add to Home Screen</b>. It then opens like an app and the Bible texts work offline.</span>
       </div>
     );
   }
   if (!phone) return null;
   return (
     <div className="install-hint">
-      <span>To put Scripture Study on your home screen, open your browser’s menu <b>⋮</b> and choose <b>Add to Home screen</b> or <b>Install app</b>.</span>
+      <span>To put Deepwell Bible on your home screen, open your browser’s menu <b>⋮</b> and choose <b>Add to Home screen</b> or <b>Install app</b>.</span>
     </div>
   );
 }
@@ -42,7 +42,7 @@ const LAYOUTS: { id: Layout; name: string; blurb: string; panes: number[] }[] = 
 export function Launcher({ prefs, pos, setPrefs, onOpen }: { prefs: Prefs; pos: Pos; setPrefs: (p: Partial<Prefs>) => void; onOpen: (l: Layout) => void }) {
   return (
     <main className="launcher">
-      <h1>Scripture Study</h1>
+      <h1>Deepwell Bible</h1>
       <div className="tagline">Choose how you want to study today.</div>
       <InstallHint />
 

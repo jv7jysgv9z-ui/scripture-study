@@ -63,7 +63,7 @@ export function TopBar({ onHome, phone }: { onHome: () => void; phone?: boolean 
 
   return (
     <div className="topbar" role="banner">
-      <button className="brand" onClick={onHome} title="Back to launcher">⌂ <span className="brand-text">Scripture Study</span></button>
+      <button className="brand" onClick={onHome} title="Back to launcher">⌂ <span className="brand-text">Deepwell Bible</span></button>
       <select className="input" value={pos.b} onChange={(e) => go(Number(e.target.value), 1)} title="Book" aria-label="Book">
         <optgroup label="Old Testament">{BOOKS.slice(0, 39).map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</optgroup>
         <optgroup label="New Testament">{BOOKS.slice(39).map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</optgroup>

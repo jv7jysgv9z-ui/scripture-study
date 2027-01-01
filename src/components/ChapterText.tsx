@@ -7,6 +7,7 @@ import { setNotebook, useChapterMarks } from '../lib/userdata';
 import { verseKeys } from '../lib/a11y';
 import { getListenState, jumpTo, pauseListening, resumeListening, speechSupported, startListening, stopListening, useListen } from '../lib/listen';
 import { ListenBar } from './ListenBar';
+import { Notice } from './Notice';
 
 export function ChapterText({ tid }: { tid: string }) {
   const { pos, sel, flash, select, go, prefs, openSettings, translationsVersion, openDictionary, keysActive = true } = useApp();
@@ -132,7 +133,7 @@ export function ChapterText({ tid }: { tid: string }) {
         <button className="btn" onClick={prev} disabled={pos.b === 0 && pos.c === 1}>← Previous</button>
         <button className="btn" onClick={next} disabled={pos.b === 65 && pos.c === book.chapters}>Next →</button>
       </div>
-      {info?.notice && <div className="notice">{info.notice}</div>}
+      {info?.notice && <Notice id={info.id} text={info.notice} />}
     </div>
   );
 }

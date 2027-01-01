@@ -148,7 +148,7 @@ ${s} .p-sermon-space { min-height: 2.2em; }
 }
 
 function wrap(title: string, sub: string, body: string, foot: string[] = []) {
-  const f = [...foot, `Printed from Scripture Study · ${today()}`];
+  const f = [...foot, `Printed from Deepwell Bible · ${today()}`];
   return `<h1>${esc(title)}</h1>${sub ? `<div class="p-sub">${sub}</div>` : ''}${body}<div class="p-foot">${f.map((x) => `<p>${esc(x)}</p>`).join('')}</div>`;
 }
 
@@ -459,7 +459,7 @@ export function openAsPage(doc: PrintDoc) {
     // Pop-up blocked: download the page instead.
     const a = document.createElement('a');
     a.href = url;
-    a.download = `${doc.title.replace(/[^\w\- ]+/g, '').trim() || 'scripture-study'}.html`;
+    a.download = `${doc.title.replace(/[^\w\- ]+/g, '').trim() || 'deepwell-bible'}.html`;
     document.body.appendChild(a);
     a.click();
     a.remove();

@@ -10,7 +10,7 @@ import { PrivacyPolicy } from './PrivacyPolicy';
 import { describeStatus, updatesApi, useAppVersion, useUpdateStatus } from '../lib/updates';
 
 export function Settings({ onClose, onTranslationsChanged }: { onClose: () => void; onTranslationsChanged: () => void }) {
-  const [tab, setTab] = useState<'translations' | 'display' | 'offline' | 'account' | 'about' | 'privacy'>('translations');
+  const [tab, setTab] = useState<'translations' | 'display' | 'offline' | 'account' | 'about' | 'privacy' | 'terms'>('translations');
   // The privacy policy isn't a tab of its own: it opens from About and Account, and Back returns there.
   const [privacyFrom, setPrivacyFrom] = useState<'account' | 'about'>('about');
   const showPrivacy = (from: 'account' | 'about') => { setPrivacyFrom(from); setTab('privacy'); };
@@ -24,7 +24,7 @@ export function Settings({ onClose, onTranslationsChanged }: { onClose: () => vo
           <h2 id="settings-title">Settings</h2>
           <div className="seg" style={{ marginRight: 12 }}>
             {tabs.map((t) => (
-              <button key={t} className={tab === t || (tab === 'privacy' && t === privacyFrom) ? 'on' : ''} aria-pressed={tab === t} onClick={() => setTab(t)}>{t[0].toUpperCase() + t.slice(1)}</button>
+              <button key={t} className={tab === t || ((tab === 'privacy' || tab === 'terms') && t === privacyFrom) ? 'on' : ''} aria-pressed={tab === t} onClick={() => setTab(t)}>{t[0].toUpperCase() + t.slice(1)}</button>
             ))}
           </div>
           <button className="btn ghost" onClick={onClose} aria-label="Close settings">✕</button>
@@ -34,8 +34,9 @@ export function Settings({ onClose, onTranslationsChanged }: { onClose: () => vo
           {tab === 'display' && <Display />}
           {tab === 'offline' && <Offline />}
           {tab === 'account' && <AccountPanel onPrivacy={() => showPrivacy('account')} />}
-          {tab === 'about' && <About onPrivacy={() => showPrivacy('about')} />}
+          {tab === 'about' && <About onPrivacy={() => showPrivacy('about')} onTerms={() => { setPrivacyFrom('about'); setTab('terms'); }} />}
           {tab === 'privacy' && <PrivacyPolicy onBack={() => setTab(privacyFrom)} />}
+          {tab === 'terms' && <PrivacyPolicy page="terms" onBack={() => setTab(privacyFrom)} />}
         </div>
       </div>
     </div>
@@ -180,16 +181,18 @@ function Display() {
   );
 }
 
-function About({ onPrivacy }: { onPrivacy: () => void }) {
+function About({ onPrivacy, onTerms }: { onPrivacy: () => void; onTerms: () => void }) {
   return (
     <div style={{ lineHeight: 1.6 }}>
-      <p><strong>Scripture Study</strong> — a Bible study app for computers and phones.</p>
+      <p><strong>Deepwell Bible</strong> — a Bible study app for computers and phones.</p>
       <Updates />
       <h3>Privacy</h3>
       <p>
         No ads, no analytics, no tracking. Without an account everything you make stays on this device. If you sign in,
         only your email and the items you sync are stored, and you can delete them at any time.{' '}
         <button className="linkish" onClick={onPrivacy}>Read the privacy policy</button>
+        {' · '}
+        <button className="linkish" onClick={onTerms}>Terms of use</button>
       </p>
       <h3>Data sources</h3>
       <ul>
