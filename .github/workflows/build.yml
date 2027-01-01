@@ -2,6 +2,12 @@ name: Build desktop installers
 
 on:
   workflow_dispatch:
+    inputs:
+      platforms:
+        description: Which installers to build (pick one to add a missing build to an existing release)
+        type: choice
+        default: all
+        options: [all, mac, windows, linux]
   push:
     tags: ['v*']
 
@@ -9,17 +15,34 @@ permissions:
   contents: write
 
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - id: m
+        shell: bash
+        env:
+          PICK: ${{ inputs.platforms || 'all' }}
+        # macos-15-intel is a free standard runner; the Apple-silicon macos-latest queue often
+        # never picks the job up. electron-builder builds both Mac architectures from it.
+        run: |
+          node -e '
+            const all = [
+              { name: "windows", os: "windows-latest", target: "--win" },
+              { name: "mac", os: "macos-15-intel", target: "--mac --x64 --arm64 -c.mac.artifactName=Scripture-Study-\${version}-\${arch}.\${ext}" },
+              { name: "linux", os: "ubuntu-latest", target: "--linux" },
+            ];
+            const pick = process.env.PICK;
+            const inc = all.filter((p) => pick === "all" || p.name === pick);
+            console.log("matrix=" + JSON.stringify({ include: inc }));
+          ' >> "$GITHUB_OUTPUT"
+
   build:
+    needs: plan
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - os: windows-latest
-            target: --win
-          - os: macos-latest
-            target: --mac
-          - os: ubuntu-latest
-            target: --linux
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
@@ -35,8 +58,11 @@ jobs:
           # Secrets and variables → Actions → Variables); without them sign-in is hidden.
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
-      - run: npx electron-builder ${{ matrix.target }} --publish never
+      # The target goes through an env var so bash leaves electron-builder's ${version}/${arch} macros alone.
+      - run: npx electron-builder $TARGET --publish never
+        shell: bash
         env:
+          TARGET: ${{ matrix.target }}
           CSC_IDENTITY_AUTO_DISCOVERY: false
       - name: Read version
         id: ver

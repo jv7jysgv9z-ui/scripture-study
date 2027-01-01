@@ -55,7 +55,12 @@ Open **[scripture-study-nine.vercel.app](https://scripture-study-nine.vercel.app
 
 ### Mac
 
-The latest release has no Mac installer yet. Until it does, the easiest option is the website: in Safari choose **File → Add to Dock**, or in Chrome or Edge click the install icon in the address bar, and it opens in its own window like an app. Older Mac builds (Apple silicon) are on the [releases page](https://github.com/jv7jysgv9z-ui/scripture-study/releases); because they're unsigned, open them the first time by right-clicking the app and choosing **Open**.
+1. From the [latest release](https://github.com/jv7jysgv9z-ui/scripture-study/releases/latest), download **Scripture-Study-<version>-arm64.dmg** for an Apple silicon Mac (M1 or newer) or **Scripture-Study-<version>-x64.dmg** for an older Intel Mac. Apple menu → **About This Mac** shows which you have.
+2. Open the .dmg and drag **Scripture Study** into Applications.
+3. The app isn't signed by Apple, so the first time macOS refuses to open it. Go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway** (on older macOS, right-click the app and choose **Open**).
+4. A Mac can't update the app by itself: when a new version is out the app shows a **Download** link, and you install it the same way.
+
+If you'd rather not install anything, the website works too: in Safari choose **File → Add to Dock**, or in Chrome or Edge click the install icon in the address bar, and it opens in its own window like an app.
 
 ### After installing
 
