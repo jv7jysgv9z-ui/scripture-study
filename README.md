@@ -43,20 +43,20 @@ Open **[scripture-study-nine.vercel.app](https://scripture-study-nine.vercel.app
 
 ### Windows
 
-1. Go to the [latest release](https://github.com/jv7jysgv9z-ui/scripture-study/releases/latest) and download **Deepwell-Bible-Setup-<version>.exe** (called Scripture-Study-Setup in releases before the rename) (under **Assets**).
+1. Go to the [latest release](https://github.com/jv7jysgv9z-ui/scripture-study/releases/latest) and download **Deepwell-Bible-Setup-<version>.exe** (under **Assets**).
 2. Run it. Because the app isn't signed with a paid certificate, Windows shows **"Windows protected your PC"**. Click **More info**, then **Run anyway**. Your browser may also ask you to confirm the download first (choose **Keep**).
 3. The app installs and opens. It updates itself from then on: when a new version is ready it offers **Restart now**.
 
 ### Linux
 
-1. From the [latest release](https://github.com/jv7jysgv9z-ui/scripture-study/releases/latest), download **Deepwell-Bible-<version>.AppImage** (Scripture-Study in older releases).
+1. From the [latest release](https://github.com/jv7jysgv9z-ui/scripture-study/releases/latest), download **Deepwell-Bible-<version>.AppImage**.
 2. Make it runnable: right-click → Properties → Permissions → **Allow executing as a program**, or run `chmod +x Deepwell-Bible-*.AppImage`.
 3. Double-click it to open. Like the Windows version, it updates itself.
 
 ### Mac
 
-1. From the [latest release](https://github.com/jv7jysgv9z-ui/scripture-study/releases/latest), download **Scripture-Study-<version>-arm64.dmg** for an Apple silicon Mac (M1 or newer) or **Scripture-Study-<version>-x64.dmg** for an older Intel Mac. Apple menu → **About This Mac** shows which you have.
-2. Open the .dmg and drag **Scripture Study** into Applications.
+1. From the [latest release](https://github.com/jv7jysgv9z-ui/scripture-study/releases/latest), download **Deepwell-Bible-<version>-arm64.dmg** for an Apple silicon Mac (M1 or newer) or **Deepwell-Bible-<version>-x64.dmg** for an older Intel Mac. Apple menu → **About This Mac** shows which you have.
+2. Open the .dmg and drag **Deepwell Bible** into Applications. If you had the app when it was called Scripture Study, your notes carry over, and you can delete the old Scripture Study app.
 3. The app isn't signed by Apple, so the first time macOS refuses to open it. Go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway** (on older macOS, right-click the app and choose **Open**).
 4. A Mac can't update the app by itself: when a new version is out the app shows a **Download** link, and you install it the same way.
 

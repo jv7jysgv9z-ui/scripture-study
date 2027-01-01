@@ -1,7 +1,7 @@
 {
   "name": "scripture-study",
   "productName": "Deepwell Bible",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Desktop Bible study app with Reader, Deep Study and Parallel layouts, Strong's interlinear, cross references and themes",
   "main": "electron/main.cjs",
   "private": true,

@@ -30,7 +30,7 @@ jobs:
           node -e '
             const all = [
               { name: "windows", os: "windows-latest", target: "--win" },
-              { name: "mac", os: "macos-15-intel", target: "--mac --x64 --arm64 -c.mac.artifactName=Scripture-Study-\${version}-\${arch}.\${ext}" },
+              { name: "mac", os: "macos-15-intel", target: "--mac --x64 --arm64 -c.mac.artifactName=Deepwell-Bible-\${version}-\${arch}.\${ext}" },
               { name: "linux", os: "ubuntu-latest", target: "--linux" },
             ];
             const pick = process.env.PICK;
