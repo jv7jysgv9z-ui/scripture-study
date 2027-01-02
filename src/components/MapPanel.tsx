@@ -1,7 +1,7 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { formatRef, splitKey } from '../lib/data';
 import { useAsync } from '../lib/hooks';
-import { chapterPlaces, typeLabel, confidenceLabel, getBaseMap, reliefUrl, setMapOpen, type BaseMap, type Place, type PlaceKind } from '../lib/maps';
+import { chapterPlaces, typeLabel, confidenceLabel, getBaseMap, getSatIndex, reliefUrl, satUrl, setMapOpen, setMapStyle, useMapStyle, type BaseMap, type Place, type PlaceKind, type SatIndex } from '../lib/maps';
 import { useApp } from '../state';
 import './MapPanel.css';
 
@@ -21,6 +21,8 @@ export function MapPanel({ onClose }: { onClose?: () => void }) {
   const [picked, setPicked] = useState<number | null>(null);
   const [focus, setFocus] = useState({ i: -1, n: 0 });
   const [wide, setWide] = useState(false);
+  const mapStyle = useMapStyle();
+  const { val: sat, err: satErr } = useAsync(() => (mapStyle === 'sat' ? getSatIndex() : Promise.resolve(null)), [mapStyle]);
   useEffect(() => setPicked(null), [pos.b, pos.c]);
 
   // Places named in the selected verse are drawn in the accent color and always labelled.
@@ -46,8 +48,9 @@ export function MapPanel({ onClose }: { onClose?: () => void }) {
         ) : !base ? (
           <p className="muted map-msg"><span className="spinner" /> Loading map…</p>
         ) : (
-          <MapView base={base} items={items ?? []} picked={picked} onPick={pick} hi={inVerse} focus={focus} />
+          <MapView base={base} items={items ?? []} picked={picked} onPick={pick} hi={inVerse} focus={focus} sat={mapStyle === 'sat' ? sat : null} satOn={mapStyle === 'sat'} />
         )}
+        {satErr && mapStyle === 'sat' && <p className="err map-msg map-sat-err">Satellite images could not be loaded. {satErr}</p>}
         {pickedItem && (
           <PlaceCard item={pickedItem} b={pos.b} c={pos.c} sel={sel} onClose={() => setPicked(null)} onVerse={(v) => go(pos.b, pos.c, v)} />
         )}
@@ -87,6 +90,7 @@ export function MapPanel({ onClose }: { onClose?: () => void }) {
       </div>
       <footer className="map-credit">
         Places: <a href="https://www.openbible.info/geo/" target="_blank" rel="noreferrer">OpenBible.info</a> (CC BY 4.0) · Terrain: USGS SRTM &amp; GMTED2010, NOAA ETOPO1, EU-DEM · Coasts &amp; rivers: Natural Earth (modern)
+        {mapStyle === 'sat' && <> · Satellite: contains modified Copernicus Sentinel data 2024</>}
       </footer>
     </aside>
   );
@@ -169,8 +173,9 @@ function clampView(v: View, w: number, h: number, base: BaseMap): View {
 
 interface Label { i: number; x: number; y: number; anchor: 'start' | 'end' | 'middle'; text: string }
 
-function MapView({ base, items, picked, onPick, hi, focus }: {
+function MapView({ base, items, picked, onPick, hi, focus, sat, satOn }: {
   base: BaseMap; items: Item[]; picked: number | null; onPick: (i: number | null) => void; hi: Set<number>; focus: { i: number; n: number };
+  sat: SatIndex | null; satOn: boolean;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
@@ -235,7 +240,7 @@ function MapView({ base, items, picked, onPick, hi, focus }: {
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const dragged = useRef(false);
   const onPointerDown = (e: ReactPointerEvent) => {
-    if ((e.target as HTMLElement).closest('.map-zoom')) return;
+    if ((e.target as HTMLElement).closest('.map-zoom, .map-style')) return;
     pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pointers.current.size === 1) dragged.current = false;
   };
@@ -343,7 +348,7 @@ function MapView({ base, items, picked, onPick, hi, focus }: {
   return (
     <div
       ref={box}
-      className="map-view"
+      className={`map-view ${satOn ? 'sat' : ''}`}
       tabIndex={0}
       role="application"
       aria-roledescription="map"
@@ -354,13 +359,14 @@ function MapView({ base, items, picked, onPick, hi, focus }: {
       onPointerCancel={onPointerUp}
       onKeyDown={onKeyDown}
       onDoubleClick={(e) => { const r = box.current!.getBoundingClientRect(); zoomAt(2, e.clientX - r.left, e.clientY - r.top); }}
-      onClick={(e) => { if (!dragged.current && !(e.target as Element).closest('.pin, .map-zoom')) onPick(null); }}
+      onClick={(e) => { if (!dragged.current && !(e.target as Element).closest('.pin, .map-zoom, .map-style')) onPick(null); }}
     >
       {view && a && (
         <div className="map-base" style={{ left: -pad, top: -pad, width: bw, height: bh, transform: css }}>
           <svg width={bw} height={bh} className="map-svg">
             <g transform={t}>
               <BaseLayers base={base} s={a.s} />
+              {sat && <SatelliteLayer sat={sat} a={a} bw={bw} bh={bh} />}
             </g>
           </svg>
         </div>
@@ -403,6 +409,10 @@ function MapView({ base, items, picked, onPick, hi, focus }: {
           </g>
         </svg>
       )}
+      <div className="seg map-style" role="group" aria-label="Map style">
+        <button className={satOn ? '' : 'on'} aria-pressed={!satOn} onClick={() => setMapStyle('map')}>Map</button>
+        <button className={satOn ? 'on' : ''} aria-pressed={satOn} onClick={() => setMapStyle('sat')}>Satellite</button>
+      </div>
       <div className="map-zoom">
         <button className="btn" onClick={() => zoomAt(1.6)} aria-label="Zoom in" title="Zoom in (+)">+</button>
         <button className="btn" onClick={() => zoomAt(1 / 1.6)} aria-label="Zoom out" title="Zoom out (−)">−</button>
@@ -440,6 +450,48 @@ const bucket = (s: number, base: BaseMap) => base.relief.filter((r) => {
   const z = Number(/z(\d+)/.exec(r.src)?.[1] ?? 5);
   return z <= 5 || s > 2 ** (z - base.zoom) * 0.45;
 }).length;
+
+/**
+ * Sentinel-2 tiles for the area drawn, at the zoom that matches the screen. Where a sharper tile doesn't
+ * exist (outside the detailed areas) the nearest coarser one is stretched instead, and a coarse copy sits
+ * underneath each tile so nothing flashes empty while it loads. Gaps show the normal map below.
+ */
+const SatelliteLayer = memo(function SatelliteLayer({ sat, a, bw, bh }: { sat: SatIndex; a: View; bw: number; bh: number }) {
+  const ux0 = a.cx - bw / 2 / a.s, ux1 = a.cx + bw / 2 / a.s;
+  const uy0 = a.cy - bh / 2 / a.s, uy1 = a.cy + bh / 2 / a.s;
+  // One zoom-z tile is 256·2^(10−z) units; pick the level whose pixels are about one screen pixel.
+  const want = Math.min(Math.max(Math.ceil(10 + Math.log2(a.s * (window.devicePixelRatio || 1)) - 0.3), 5), sat.maxZoom);
+  const picked = new Map<string, [number, number, number]>();
+  const best = (z: number, x: number, y: number): [number, number, number] | null => {
+    for (let zz = z; zz >= 5; zz--) {
+      const sx = x >> (z - zz), sy = y >> (z - zz);
+      if (sat.has(zz, sx, sy)) return [zz, sx, sy];
+    }
+    return null;
+  };
+  const ts = 256 * 2 ** (10 - want);
+  for (let x = Math.floor(ux0 / ts); x <= Math.floor(ux1 / ts); x++) {
+    for (let y = Math.floor(uy0 / ts); y <= Math.floor(uy1 / ts); y++) {
+      const t = best(want, x, y);
+      if (!t) continue;
+      picked.set(t.join('/'), t);
+      if (t[0] - 3 >= 5) {
+        const u = best(t[0] - 3, t[1] >> 3, t[2] >> 3);
+        if (u) picked.set(u.join('/'), u);
+      }
+    }
+  }
+  const tiles = [...picked.values()].sort((p, q) => p[0] - q[0]);
+  return (
+    <g className="sat-layer">
+      {tiles.map(([z, x, y]) => {
+        const size = 256 * 2 ** (10 - z);
+        const over = 0.6 / a.s; // a hair of overlap hides seams between tiles
+        return <image key={`${z}/${x}/${y}`} href={satUrl(z, x, y)} x={x * size} y={y * size} width={size + over} height={size + over} preserveAspectRatio="none" />;
+      })}
+    </g>
+  );
+});
 
 function ScaleBar({ s, cy, zoom }: { s: number; cy: number; zoom: number }) {
   // Metres per zoom-10 pixel at this latitude.
