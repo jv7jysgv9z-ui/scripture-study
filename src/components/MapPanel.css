@@ -92,3 +92,22 @@
 .sheet .map-credit { font-size: 9px; padding: 3px 10px 4px; }
 .map-base { position: absolute; transform-origin: 50% 50%; will-change: transform; }
 .map-over { position: absolute; inset: 0; }
+
+/* Satellite view */
+.map-style { position: absolute; top: 10px; left: 10px; box-shadow: 0 1px 4px rgba(0,0,0,.18); }
+.map-style button { padding: 5px 10px; font-size: 12px; }
+.map-sat-err { position: absolute; top: 44px; left: 10px; right: 52px; background: var(--surface); border-radius: 8px; padding: 6px 10px; }
+.map-view.sat { --map-water: #15243a; --map-coast: transparent; --map-land: #a08a68; background: var(--map-water); }
+.map-view.sat .relief { mix-blend-mode: soft-light; opacity: 1; filter: none; }
+.map-view.sat .river, .map-view.sat .lake { display: none; }
+.map-view.sat .lbl { fill: #fff; stroke: rgba(0,0,0,.62); stroke-width: 3px; }
+.map-view.sat .lbl.k-region { fill: #f1e6c8; }
+.map-view.sat .lbl.k-water { fill: #bfe0ff; }
+.map-view.sat .lbl.hi, .map-view.sat .lbl.on { fill: #ffd85a; }
+.map-view.sat .pin.hi > path, .map-view.sat .pin.hi > circle:last-child, .map-view.sat .pin.on > path, .map-view.sat .pin.on > circle:last-child { fill: #ffd85a; stroke: rgba(0,0,0,.8); }
+.map-view.sat .pin .halo { stroke: #ffd85a; }
+.map-view.sat .alt-site line, .map-view.sat .alt-site circle { stroke: #ffd85a; }
+.map-view.sat .pin > path, .map-view.sat .pin > circle:not(.hit):not(.halo) { stroke: rgba(0,0,0,.75); }
+.map-view.sat .pin.k-city > circle:last-child { fill: #fff; }
+.map-view.sat .pin.k-region > circle:last-child { fill: #f1e6c8; }
+.map-view.sat .map-scale div { color: #fff; border-color: #fff; background: rgba(0,0,0,.35); }

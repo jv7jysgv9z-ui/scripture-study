@@ -73,6 +73,30 @@ export function typeLabel(p: Place) {
 }
 export const KIND_LABEL: Record<PlaceKind, string> = { city: 'Town or city', camp: 'Campsite', region: 'Region or people', water: 'River, sea or spring', nature: 'Landmark' };
 
+// ---------- satellite view (Sentinel-2 tiles built by scripts/data/build-satellite.py) ----------
+export interface SatIndex { credit: string; maxZoom: number; has: (z: number, x: number, y: number) => boolean }
+let satP: Promise<SatIndex> | null = null;
+export function getSatIndex() {
+  return (satP ??= loadJSON<{ credit: string; maxZoom: number; tiles: Record<string, [number, number][]> }>('satellite/index.json').then((raw) => {
+    const sets = new Map<number, Set<number>>();
+    for (const [z, list] of Object.entries(raw.tiles)) sets.set(Number(z), new Set(list.map(([x, y]) => x * 65536 + y)));
+    return { credit: raw.credit, maxZoom: raw.maxZoom, has: (z: number, x: number, y: number) => !!sets.get(z)?.has(x * 65536 + y) };
+  }).catch((e) => { satP = null; throw e; }));
+}
+export const satUrl = (z: number, x: number, y: number) => new URL(`data/satellite/${z}/${x}/${y}.webp`, document.baseURI).toString();
+
+export type MapStyle = 'map' | 'sat';
+let style: MapStyle = (() => { try { return localStorage.getItem('ss.mapStyle') === 'sat' ? 'sat' : 'map'; } catch { return 'map'; } })();
+const styleListeners = new Set<() => void>();
+export function setMapStyle(v: MapStyle) {
+  style = v;
+  try { localStorage.setItem('ss.mapStyle', v); } catch { /* private mode */ }
+  for (const l of styleListeners) l();
+}
+export function useMapStyle() {
+  return useSyncExternalStore((l) => { styleListeners.add(l); return () => styleListeners.delete(l); }, () => style);
+}
+
 // ---------- open/closed state, shared by the toolbar, phone menu and panel ----------
 let open = (() => { try { return localStorage.getItem('ss.maps') === '1'; } catch { return false; } })();
 const listeners = new Set<() => void>();

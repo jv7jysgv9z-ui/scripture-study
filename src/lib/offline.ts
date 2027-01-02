@@ -46,6 +46,7 @@ const GROUPS: { id: string; name: string; blurb: string; test: (f: string) => bo
   { id: 'wordstudy', name: 'Word studies', blurb: 'Full reports for every Hebrew and Greek word', test: (f) => f.startsWith('wordstudy/') },
   { id: 'web', name: 'Scripture Web', blurb: 'All 300,563 cross-reference links for the Explorer and Timeline', test: (f) => f === 'xref-graph.bin' },
   { id: 'maps', name: 'Bible maps', blurb: 'Places, coastlines and terrain for the Map panel', test: (f) => f.startsWith('maps/') },
+  { id: 'satellite', name: 'Satellite view', blurb: 'Satellite images for the map, sharpest over Israel', test: (f) => f.startsWith('satellite/') },
   { id: 'dictionaries', name: 'Bible dictionaries', blurb: 'Easton, Smith and Hitchcock', test: (f) => f.startsWith('dictionaries/') },
   { id: 'topics', name: 'Topical Bible', blurb: 'Nave’s 5,322 topics', test: (f) => f.startsWith('topics/') },
   { id: 'c-mhc', name: 'Matthew Henry commentary', blurb: '', test: (f) => f.startsWith('commentaries/mhc/') },
